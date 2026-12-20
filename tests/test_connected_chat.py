@@ -25,6 +25,25 @@ class ConnectedPackage(unittest.TestCase):
                         *options, str(path)], cwd=self.folder, check=True)
         return path
 
+    def test_writers_can_find_the_right_privacy_notice_before_using_a_tool(self):
+        guide = (ROOT / 'platforms/gpt-store.md').read_text(encoding='utf-8')
+        standalone_notice = (ROOT / 'platforms/chat-privacy.md').read_text(encoding='utf-8')
+        with ZipFile(self.build('standalone.zip')) as package:
+            standalone = json.loads(package.read('plugin.json'))
+            self.assertNotIn('.mcp.json', package.namelist())
+        with ZipFile(self.build('connected.zip', '--connected')) as package:
+            connected = json.loads(package.read('.codex-plugin/plugin.json'))
+            policy = connected['interface']['privacyPolicyURL']
+            cases = connected['extensions']['com.openai']['review']['test_cases']
+        for page in (guide, standalone_notice):
+            self.assertIn(standalone['version'], page)
+            self.assertIn(connected['version'], page)
+            self.assertIn('](' + policy + ')', page)
+        self.assertIn('](chat-privacy.md)', guide)
+        self.assertIn('](../hosting/reporting/README.md)', guide)
+        example = next(c for c in cases['positive'] if c['tools_triggered'] == 'get_library_review')
+        self.assertIn(example['prompt'], guide)
+
     def test_package_is_distinct_and_repeatable(self):
         old = self.build('old.zip')
         self.assertEqual(hashlib.sha256(old.read_bytes()).hexdigest(),
