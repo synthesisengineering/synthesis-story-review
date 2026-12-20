@@ -4,7 +4,9 @@ import {readRequestBody} from "@modelcontextprotocol/sdk/server/requestBody.js";
 import {CallToolRequestSchema,ListToolsRequestSchema} from "@modelcontextprotocol/sdk/types.js";
 import {runTool,tools,version} from "./tools.mjs";
 import edition from "../../platforms/chat-plugin/connected.json" with {type:"json"};
+import connection from "../../platforms/chat-plugin/mcp.json" with {type:"json"};
 
+const serviceOrigin = new URL(connection.mcpServers["story-review"].url).origin;
 const clients = new Set(["https://chatgpt.com","https://platform.openai.com","https://chat.openai.com"]);
 const assets = new Set(["/","/privacy","/terms","/support","/style.css","/example.js","/walkthrough.mp4"]);
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
@@ -23,6 +25,13 @@ async function dispatch(request,env) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (url.search) return empty(404);
+  if (path==="/.well-known/openai-apps-challenge") {
+    // OpenAI reads a single literal value on the declared service host.
+    const proof=env.OPENAI_APPS_CHALLENGE;
+    if (url.origin!==serviceOrigin || typeof proof!=="string" || !proof || /[^\x21-\x7e]/u.test(proof)) return empty(404);
+    if (request.method!=="GET" && request.method!=="HEAD") return empty(405,{Allow:"GET, HEAD"});
+    return new Response(request.method==="HEAD" ? null : proof,{headers:{"Content-Type":"text/plain; charset=utf-8"}});
+  }
   const active = env.ENABLED==="true" && typeof env.RATE?.limit==="function";
   if (path==="/examples" && request.method==="GET") return Response.json(edition.review.test_cases);
   if (path==="/health" && request.method==="GET") {
