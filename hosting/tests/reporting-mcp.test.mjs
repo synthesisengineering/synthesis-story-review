@@ -1,0 +1,120 @@
+// All requests use an in-memory transport. Never send deliberately invalid requests to production.
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {Client} from "@modelcontextprotocol/sdk/client/index.js";
+import {StreamableHTTPClientTransport} from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import {libraryTrial} from "../../library-reading.mjs";
+import worker from "../reporting/worker.mjs";
+
+const connection=JSON.parse(await readFile(new URL("../../platforms/chat-plugin/mcp.json",import.meta.url)));
+const endpoint=new URL(connection.mcpServers["story-review"].url);
+const tools=["get_library_review","compare_attendance_counts","compare_board_actions"];
+const sample={unit:"entries",earlierCount:12,laterCount:24,earlierMinutes:60,laterMinutes:180};
+const board={claim:"decision",record:"discussion",sameProposalAndPeriod:true};
+const runtime={ENABLED:"true",RATE:{limit:async()=>({success:true})}};
+const dispatch=(url,init,env=runtime)=>worker.fetch(new Request(url,init),env);
+const messages=[];
+async function memory(url,init){
+  const req=new Request(url,init);
+  assert.equal(req.url,endpoint.href);
+  assert.equal(req.headers.has("authorization"),false);
+  if(req.method==="POST") messages.push(await req.clone().json());
+  const response=await worker.fetch(req,runtime);
+  assert.match(response.headers.get("cache-control"),/no-store/);
+  assert.equal(response.headers.get("mcp-session-id"),null);
+  return response;
+}
+const client=new Client({name:"story-review-test",version:"1.0.0"});
+const call=(name,args)=>client.callTool({name,arguments:args});
+const compare=async(overrides)=>(await call(tools[1],{...sample,...overrides})).structuredContent;
+const decision=async(overrides)=>(await call(tools[2],{...board,...overrides})).structuredContent;
+test.before(async()=>client.connect(new StreamableHTTPClientTransport(endpoint,{fetch:memory})));
+test.after(async()=>client.close());
+
+test("the plugin discovers only three closed, read-only operations",async()=>{
+  const list=(await client.listTools()).tools;
+  assert.deepEqual(list.map(t=>t.name),tools);
+  for(const t of list){
+    assert.equal(t.inputSchema.additionalProperties,false);
+    assert.equal(t.annotations.readOnlyHint,true);
+    assert.equal(t.annotations.openWorldHint,false);
+    for(const f of Object.values(t.inputSchema.properties)){
+      assert.ok(["integer","boolean"].includes(f.type) || (f.type==="string" && f.enum.length));
+    }
+  }
+});
+test("the public exercise returns all 553 words, records, ratings and two calls with zero draft input",async()=>{
+  const a=(await call(tools[0],{})).structuredContent;
+  assert.equal(a.story,libraryTrial.input.draft);
+  assert.equal(a.story.split(/\s+/u).length,553);
+  assert.equal(a.story.split(/\n\n/u).length,9);
+  assert.equal(a.records.join("\n\n"),libraryTrial.input.source.text);
+  assert.deepEqual(a.ratings.map(r=>r.points),[82,84,86,48,94]);
+  assert.equal(a.average,78.8);
+  for(const row of a.ratings)assert.ok(a.story.split("\n\n")[row.paragraph-1].includes(row.quote));
+  assert.match(a.checks.staffing,/six evenings/);
+  assert.match(a.checks.board,/discussion/);
+  assert.match(a.checks.attendance,/entries/);
+  assert.match(a.keep,/brass key/);
+  assert.match(a.ask[0].question,/distinct visitors/);
+  assert.match(a.ask[1].question,/extra time/);
+  assert.deepEqual(messages.filter(m=>m.method==="tools/call").at(-1).params.arguments,{});
+});
+test("unequal windows and repeat visits leave attendance open",async()=>{
+  const a=await compare({});
+  assert.deepEqual(a.ratesPerHour,[12,8]);
+  assert.equal(a.totalRatio,2);
+  assert.deepEqual(a.limits,["unequal_windows","repeat_visits_possible"]);
+  assert.match(a.explanation,/more than once/);
+});
+test("equal lengths do not turn entries into distinct visitors",async()=>{
+  const a=await compare({earlierMinutes:180});
+  assert.deepEqual(a.limits,["repeat_visits_possible"]);
+});
+test("distinct people are compared without invented hourly rates",async()=>{
+  const a=await compare({unit:"distinct_visitors",earlierMinutes:120,laterMinutes:120,earlierCount:24,laterCount:36});
+  assert.equal(a.ratesPerHour,null);
+  assert.equal(a.change,12);
+  assert.equal(a.totalRatio,1.5);
+  assert.equal(a.percentChange,50);
+  assert.match(a.explanation,/cause/);
+});
+test("a zero baseline has no percentage or ratio",async()=>{
+  const a=await compare({earlierCount:0,laterCount:9,laterMinutes:60});
+  assert.equal(a.totalRatio,null);
+  assert.equal(a.percentChange,null);
+  assert.equal(a.change,9);
+});
+test("a proposal to discuss cannot be upgraded to a promised decision or an outcome",async()=>{
+  assert.equal((await decision({})).result,"decision_unconfirmed");
+  assert.equal((await decision({record:"decision"})).result,"same_action");
+  assert.equal((await decision({record:"decision",claim:"approval"})).result,"check_action");
+  assert.equal((await decision({record:"rejection",claim:"approval"})).result,"check_action");
+  assert.equal((await decision({sameProposalAndPeriod:false})).result,"check_scope");
+});
+test("invalid, unknown, excess or textual inputs are rejected without echoing the supplied material",async()=>{
+  const secret="fixture-sentinel";
+  for(const [name,args] of [[tools[0],{draft:secret}],[tools[1],{...sample,draft:libraryTrial.input.draft}],
+    [tools[1],{...sample,unit:secret}],[tools[1],{...sample,earlierMinutes:0}],
+    [tools[1],{...sample,laterCount:1.1}],[tools[1],{...sample,laterCount:-1}],
+    [tools[1],{...sample,laterCount:1e12}],[tools[1],{}],[tools[2],{...board,record:secret}],
+    [tools[2],{...board,excerpt:secret}],[secret,{}]]){
+    const result=await call(name,args);
+    assert.ok(result.isError);
+    assert.doesNotMatch(JSON.stringify(result),/fixture-sentinel|branch librarian/);
+  }
+});
+test("unexpected origins, methods, redirects, large inputs and overload never run a check",async()=>{
+  const post={method:"POST",headers:{"content-type":"application/json",accept:"application/json, text/event-stream"}};
+  assert.equal((await dispatch(endpoint)).status,405);
+  assert.equal((await dispatch(new URL("/api/review",endpoint),post)).status,404);
+  assert.equal((await dispatch(endpoint.href+"?extra=1",post)).status,404);
+  assert.equal((await dispatch(endpoint,{...post,headers:{...post.headers,origin:"https://unrelated.invalid"}})).status,403);
+  assert.equal((await dispatch(endpoint,{...post,body:" ".repeat(16400)})).status,413);
+  assert.equal((await dispatch(endpoint,post,{...runtime,RATE:{limit:async()=>({success:false})}})).status,429);
+  assert.equal((await dispatch(endpoint,post,{...runtime,ENABLED:"false"})).status,503);
+  assert.equal((await dispatch(endpoint,post,{ENABLED:"true"})).status,503);
+  assert.equal((await dispatch(new URL("/health",endpoint))).status,200);
+  assert.equal((await dispatch(new URL("/health",endpoint),undefined,{})).status,503);
+});
