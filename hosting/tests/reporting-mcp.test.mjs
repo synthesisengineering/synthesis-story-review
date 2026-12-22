@@ -67,6 +67,8 @@ test("unequal windows and repeat visits leave attendance open",async()=>{
   assert.equal(a.totalRatio,2);
   assert.deepEqual(a.limits,["unequal_windows","repeat_visits_possible"]);
   assert.match(a.explanation,/more than once/);
+  assert.match(a.explanation,/12 entries in 60 minutes and 24 in 180 minutes/);
+  assert.doesNotMatch(a.explanation,/100%|2×/);
 });
 test("equal lengths do not turn entries into distinct visitors",async()=>{
   const a=await compare({earlierMinutes:180});
@@ -78,13 +80,27 @@ test("distinct people are compared without invented hourly rates",async()=>{
   assert.equal(a.change,12);
   assert.equal(a.totalRatio,1.5);
   assert.equal(a.percentChange,50);
+  assert.match(a.explanation,/1\.5× the earlier count/);
+  assert.match(a.explanation,/50% increase/);
   assert.match(a.explanation,/cause/);
+});
+test("comparisons describe drops, ties and small differences without reversing the ratio",async()=>{
+  const same={unit:"distinct_visitors",earlierMinutes:120,laterMinutes:120};
+  const change=async(earlierCount,laterCount)=>(await compare({...same,earlierCount,laterCount})).explanation;
+  assert.match(await change(40,30),/0\.75× the earlier count.*25% decrease/);
+  assert.match(await change(40,0),/100% decrease/);
+  assert.match(await change(40,40),/unchanged/);
+  assert.match(await change(3,4),/about 1\.333×.*about 33\.33% increase/);
+  assert.doesNotMatch(await change(1000000,1000001),/unchanged|\b1×|\b0% increase/);
+  assert.match(await change(1000000,1),/0\.000001×.*99\.9999% decrease/);
 });
 test("a zero baseline has no percentage or ratio",async()=>{
   const a=await compare({earlierCount:0,laterCount:9,laterMinutes:60});
   assert.equal(a.totalRatio,null);
   assert.equal(a.percentChange,null);
   assert.equal(a.change,9);
+  assert.match(a.explanation,/no defined percentage/);
+  assert.doesNotMatch(a.explanation,/×|%|Infinity|NaN/);
 });
 test("a proposal to discuss cannot be upgraded to a promised decision or an outcome",async()=>{
   assert.equal((await decision({})).result,"decision_unconfirmed");

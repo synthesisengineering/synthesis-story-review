@@ -63,13 +63,35 @@ function library() {
   };
 }
 
+// Keep unrounded numbers in the tool data. Avoid rounding a small change
+// to 1× or a near-total drop to 100% in the explanation.
+function measured(value) {
+  const rounded = Number(value.toPrecision(4));
+  const shown = rounded === 1 || rounded === 100 ? value : rounded;
+  return (shown === value ? "" : "about ") + shown.toLocaleString("en-US", {
+    useGrouping:false, maximumSignificantDigits:10
+  });
+}
+
 function compare({unit,earlierCount:a,laterCount:b,earlierMinutes:t,laterMinutes:u}) {
   const entries = unit === "entries";
+  const totalRatio = a ? b/a : null;
+  const percentChange = a ? (b-a)*100/a : null;
   const limits = [], notes = [];
   if (t !== u) {
     limits.push("unequal_windows");
-    notes.push("The periods differ in length. Compare the same hours before judging a change in attendance.");
+    const unitName = entries ? (a===1 ? "entry" : "entries") : (a===1 ? "distinct visitor" : "distinct visitors");
+    const duration = n => n===1 ? "1 minute" : n+" minutes";
+    notes.push(`The record shows ${a} ${unitName} in ${duration(t)} and ${b} in ${duration(u)}.`);
+    notes.push("Compare the same hours before judging a change in attendance.");
   } else {
+    if (a===b) {
+      notes.push("The count was unchanged.");
+    } else if (a) {
+      const direction = b>a ? "increase" : "decrease";
+      const percent = measured(Math.abs(percentChange));
+      notes.push(`The later count was ${measured(totalRatio)}× the earlier count (${percent}% ${direction}).`);
+    }
     notes.push("Check that the periods cover comparable hours and populations.");
   }
   if (entries) {
@@ -81,7 +103,7 @@ function compare({unit,earlierCount:a,laterCount:b,earlierMinutes:t,laterMinutes
     notes.push("A zero baseline has no defined percentage change.");
   }
   notes.push("These totals alone cannot establish a cause.");
-  return {unit,change:b-a, totalRatio:a ? b/a : null, percentChange:a ? (b-a)*100/a : null,
+  return {unit,change:b-a, totalRatio, percentChange,
     ratesPerHour:entries ? [a*60/t,b*60/u] : null, limits, explanation:notes.join(" ")};
 }
 
