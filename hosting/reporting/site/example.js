@@ -78,10 +78,16 @@ function results(a){
   if(a.story) return reading(a);
   if(a.result) answer.append(node("h3","Discussion leaves the decision open"));
   else {
-    const unit=a.unit==="entries"?"entries":"distinct visitors";
-    answer.append(node("h3",a.change+" more "+unit));
+    const entries=a.unit==="entries";
+    if(a.limits.includes("unequal_windows")){
+      answer.append(node("h3","The periods differ in length"));
+    }else{
+      const n=Math.abs(a.change);
+      const unit=entries?(n===1?"entry":"entries"):(n===1?"distinct visitor":"distinct visitors");
+      const change=n===0?"No change in":n+(a.change>0?" more":" fewer");
+      answer.append(node("h3",change+" "+unit));
+    }
     if(a.ratesPerHour) explain("Entries per hour",a.ratesPerHour.join(" → "));
-    if(a.percentChange!==null) explain("Change in the total",a.percentChange+"% more "+unit+".");
   }
   answer.append(node("p",a.explanation));
 }

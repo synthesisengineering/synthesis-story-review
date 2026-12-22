@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -44,10 +45,24 @@ class ConnectedPackage(unittest.TestCase):
         example = next(c for c in cases['positive'] if c['tools_triggered'] == 'get_library_review')
         self.assertIn(example['prompt'], guide)
 
+    def test_standalone_format_matches_the_previous_builder(self):
+        # The standalone builder at 6c0f8d2 produced this digest with the fixed
+        # text below. A revision to the live guide must not change the fixture.
+        for relative in ('scripts/build_chat_plugin.py', 'platforms/chat_score.py',
+                         'platforms/chat-plugin/plugin.json', 'platforms/chat-plugin/intro.md',
+                         'extensions/chrome/icons/icon-128.png', 'LICENSE'):
+            target = self.folder / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+        (self.folder / 'platforms/claude-project.md').write_bytes(
+            b'## Instructions to copy\n```text\nReview this passage.\n```\n')
+        subprocess.run([sys.executable, '-B', 'scripts/build_chat_plugin.py', 'fixed.zip'],
+                       cwd=self.folder, check=True)
+        self.assertEqual(hashlib.sha256((self.folder / 'fixed.zip').read_bytes()).hexdigest(),
+                         '5e0be61ab72473ced6828c119c88f129023986988bdf3c313d6083d822e8e6b4')
+
     def test_package_is_distinct_and_repeatable(self):
         old = self.build('old.zip')
-        self.assertEqual(hashlib.sha256(old.read_bytes()).hexdigest(),
-                         '204a9f4abeb1c41ba5184d0203df4aa6fa1f5234e575f626f9679d26c8fd3fc9')
         new = self.build('connected.zip', '--connected')
         self.assertEqual(new.read_bytes(), self.build('again.zip', '--connected').read_bytes())
         with ZipFile(new) as z, ZipFile(old) as prior:
@@ -79,8 +94,11 @@ class ConnectedPackage(unittest.TestCase):
             self.assertEqual((len(cases['positive']),len(cases['negative'])), (5,3))
             skill = z.read(SKILL+'SKILL.md').decode()
             self.assertTrue(skill.startswith('---\nname: review-writing\n'))
-            guide = prior.read(SKILL+'SKILL.md').decode()
-            self.assertIn(guide[guide.index('Read my draft as an editor'):], skill)
+            guide = (ROOT / 'platforms/claude-project.md').read_text(encoding='utf-8')
+            body = guide.split('## Instructions to copy\n', 1)[1].split('```text\n', 1)[1].split('\n```', 1)[0]
+            for package, intro in ((prior, 'intro.md'), (z, 'connected.md')):
+                prefix = (ROOT / 'platforms/chat-plugin' / intro).read_text(encoding='utf-8').rstrip()
+                self.assertEqual(package.read(SKILL+'SKILL.md'), (prefix+'\n\n'+body+'\n').encode())
             self.assertIn('confidential',skill.lower())
             for case in cases['positive']:
                 self.assertIn(case['tools_triggered'],skill)

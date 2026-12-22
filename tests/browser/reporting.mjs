@@ -92,6 +92,14 @@ for (const [name,engine,settings] of [
         }
       }else{
         assert.match(text,[null,/12 → 8/,/50%/,/no defined percentage/,/decision open/,/private records/,/How long/,/password private/][i]);
+        if(i===1) assert.doesNotMatch(text,/100% more|2×/);
+        if(i===2){
+          assert.match(text,/12 more distinct visitors/);
+          assert.match(text,/1\.5× the earlier count/);
+          assert.equal(text.match(/50%/g)?.length,1);
+          assert.doesNotMatch(text,/per hour/);
+        }
+        if(i===3) assert.doesNotMatch(text,/×|%|Infinity|NaN/);
         await shot("case-"+(i+1));
         await hold(i<5?5200:4000);
       }
