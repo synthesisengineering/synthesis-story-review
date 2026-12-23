@@ -42,20 +42,39 @@ test("the chat card shows all three comparisons even when the host omits one in 
   const view=page.frameLocator("iframe");
   const box=view.locator("main");
   const notify=(method,params)=>page.evaluate(data=>window.send(data),{method:"ui/notifications/"+method,params});
-  const show=async result=>{
-    const {earlier,later,unit}=result.structuredContent;
+  const height=()=>box.evaluate(el=>Math.ceil(el.getBoundingClientRect().height));
+  const fits=async()=>{
+    assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth));
+    await page.waitForFunction(h=>Number(document.querySelector("iframe").height)===h,await height());
+  };
+  const start=async ({structuredContent:{earlier,later,unit}})=>{
+    const previous=await height();
     await notify("tool-input",{arguments:{unit,earlierCount:earlier.count,laterCount:later.count,
       earlierMinutes:earlier.minutes,laterMinutes:later.minutes}});
     await view.getByText("Checking the counts…",{exact:true}).waitFor();
+    assert.equal(await view.locator("h2, .period, dd, details").count(),0);
+    assert.ok(await height()>=previous,"Loading collapsed the comparison before the new counts arrived");
+  };
+  const show=async result=>{
+    await start(result);
     await notify("tool-result",result);
-    await view.locator("h2").waitFor();
+    const heading=view.locator("h2");
+    try {
+      await heading.waitFor({state:"visible"});
+      await fits();
+      const rect=await heading.boundingBox(),frame=await page.locator("iframe").boundingBox();
+      assert.ok(rect && frame && rect.height>0 && rect.width>0 && rect.y>=frame.y &&
+        rect.y+rect.height<=frame.y+frame.height+1,"Heading must fit the chat frame");
+    } catch(error) {
+      t.diagnostic(JSON.stringify(await box.evaluate(el=>{
+        const h=el.querySelector("h2");
+        return {viewport:[innerWidth,innerHeight],panel:el.getBoundingClientRect(),heading:h?.getBoundingClientRect(),
+          visible:h?.checkVisibility?.(),visibility:h && getComputedStyle(h).visibility};
+      })));
+      throw error;
+    }
   };
   const values=()=>view.locator("dd").allTextContents();
-  const fits=async()=>{
-    assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth && document.documentElement.scrollWidth<=innerWidth));
-    const height=await box.evaluate(el=>Math.ceil(el.getBoundingClientRect().height));
-    await page.waitForFunction(h=>Number(document.querySelector("iframe").height)===h,height);
-  };
   const shot=async label=>{
     await fits();
     if(screenshots) await box.screenshot({path:join(screenshots,(phone?"phone":"desktop")+"-card-"+label+".png")});
@@ -110,6 +129,17 @@ test("the chat card shows all three comparisons even when the host omits one in 
     await notify("tool-result",invalid);
     await view.getByText(/comparison is unavailable/).waitFor();
     assert.equal(await view.locator("dd, img").count(),0);
+  }
+  // A short terminal message should give the extra space back to the conversation.
+  for(const cancelled of [true,false]) {
+    await show(first);
+    const fullHeight=await height();
+    await start(first);
+    if(cancelled) await notify("tool-cancelled",{});
+    else await notify("tool-result",{isError:true});
+    await view.getByText(cancelled?"Comparison cancelled.":/comparison is unavailable/).waitFor();
+    await fits();
+    assert.ok(await height()<fullHeight);
   }
   await page.evaluate(()=>window.send({id:9,method:"ui/resource-teardown",params:{reason:"done"}}));
   await page.waitForFunction(()=>window.events.some(m=>m.id===9 && m.result));

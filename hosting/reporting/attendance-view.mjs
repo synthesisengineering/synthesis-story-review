@@ -22,7 +22,7 @@ export const attendanceHTML = String.raw`<!doctype html>
 body { margin:0; color:var(--ink); font:15px/1.45 system-ui,sans-serif;
   font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
 main { background:var(--paper); border:1px solid var(--rule); border-radius:16px;
-  padding:clamp(14px,4vw,22px); container-type:inline-size }
+  padding:clamp(14px,4vw,22px) }
 h2,p,dl,dd { margin:0 }
 h2,dd { font:600 1.42rem/1.2 Georgia,serif; letter-spacing:-.02em }
 p,dt,.period { color:var(--muted); font-size:.88rem }
@@ -42,7 +42,8 @@ dd { color:var(--accent); margin-top:3px }
 summary { cursor:pointer; font-weight:600; color:var(--accent); padding:12px 0 4px }
 summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 details p { margin:5px 0 }
-@container (width < 340px) {
+/* The frame is the card's viewport. At 372px the inner row has 340px. */
+@media (width < 372px) {
   dl { gap:6px; padding:12px }
   dl div { display:flex; align-items:baseline; flex-basis:100%; justify-content:space-between; gap:10px }
   dd { font-size:1.18rem; text-align:right }
@@ -170,12 +171,23 @@ if(window.parent!==window) {
     if(event.origin!==hostOrigin) return;
     switch(message.method) {
       case "ui/notifications/host-context-changed": theme(message.params); break;
-      case "ui/notifications/tool-input": panel.textContent="Checking the counts…"; break;
-      case "ui/notifications/tool-result": render(message.params); break;
-      case "ui/notifications/tool-cancelled": panel.textContent="Comparison cancelled."; break;
+      case "ui/notifications/tool-input":
+        // Clear the old figures immediately without shrinking the frame between results.
+        panel.style.minHeight=panel.getBoundingClientRect().height+"px";
+        panel.textContent="Checking the counts…";
+        break;
+      case "ui/notifications/tool-result":
+        panel.style.minHeight="";
+        render(message.params);
+        break;
+      case "ui/notifications/tool-cancelled":
+        panel.style.minHeight="";
+        panel.textContent="Comparison cancelled.";
+        break;
       case "ui/resource-teardown":
         resize.disconnect();
         window.removeEventListener("message",receive);
+        panel.style.minHeight="";
         panel.replaceChildren();
         send({id:message.id,result:{}});
     }
