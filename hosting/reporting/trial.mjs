@@ -54,8 +54,20 @@ try {
   await client.connect(transport);
   const server=client.getServerVersion();
   assert.equal(server.version,manifest.version);
-  const names=(await client.listTools()).tools.map(t=>t.name);
+  const catalog=(await client.listTools()).tools;
+  const names=catalog.map(t=>t.name);
   assert.deepEqual(new Set(names),new Set(prompts.positive.map(c=>c.tools_triggered)));
+  const linked=catalog.filter(t=>t._meta?.ui?.resourceUri);
+  assert.deepEqual(linked.map(t=>t.name),["compare_attendance_counts"]);
+  const uri=linked[0]._meta.ui.resourceUri;
+  assert.match(uri,/^ui:\/\/story-review\/attendance-v\d+\.html$/);
+  const {contents}=await client.readResource({uri});
+  assert.equal(contents.length,1);
+  assert.equal(contents[0].mimeType,"text/html;profile=mcp-app");
+  assert.equal(contents[0].uri,uri);
+  assert.equal(contents[0]._meta.ui.domain,endpoint.origin);
+  assert.deepEqual(contents[0]._meta.ui.csp,{connectDomains:[],resourceDomains:[]});
+  assert.match(contents[0].text,/ui\/notifications\/tool-result/);
   const worked=await call(0,{});
   assert.equal(worked.story,libraryTrial.input.draft);
   assert.equal(worked.records.join("\n\n"),libraryTrial.input.source.text);
@@ -73,6 +85,10 @@ try {
   assert.deepEqual(counts.ratesPerHour,[12,8]);
   assert.deepEqual(counts.limits,["unequal_windows","repeat_visits_possible"]);
   const distinct=await call(2,{unit:"distinct_visitors",earlierCount:24,laterCount:36,earlierMinutes:120,laterMinutes:120});
+  assert.deepEqual(distinct.earlier,{count:24,minutes:120});
+  assert.deepEqual(distinct.later,{count:36,minutes:120});
+  assert.equal(distinct.totalRatio,1.5);
+  assert.equal(distinct.change,12);
   assert.equal(distinct.percentChange,50);
   assert.equal(distinct.ratesPerHour,null);
   const zero=await call(3,{unit:"entries",earlierCount:0,laterCount:9,earlierMinutes:60,laterMinutes:60});
@@ -81,7 +97,7 @@ try {
   assert.equal(action.result,"decision_unconfirmed");
   assert.equal(sent.length,5);
   assert.deepEqual(sent[0].args,{});
-  const proof={at:new Date().toISOString(),url:url.href,server,client:"Official MCP SDK, direct calls",names,sent,
+  const proof={at:new Date().toISOString(),url:url.href,server,client:"Official MCP SDK, direct calls",names,sent,uri,
     worked,counts,distinct,zero,action};
   await writeFile(join(out,"protocol.json"),JSON.stringify(proof,null,2)+"\n",{flag:"wx"});
   console.log("MCP",url.href,server.version,"5 calls, library 553/9, gate log and notice, five saved ratings, average",worked.average);

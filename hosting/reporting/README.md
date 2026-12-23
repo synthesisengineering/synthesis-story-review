@@ -12,6 +12,14 @@ The connected ZIP uses the [Codex layout accepted by OpenAI](https://developers.
 - The host still processes the conversation. A request reaches Cloudflare before validation. Do not use private material in calls. The service does not log content, maintain a database, make outbound model requests or spend the browser editor's allowance. Its public tools have no authority to access a private installation.
 - This Worker has its own hostname and no binding to the editor, the private [stdio adapter](../MACHINE-REVIEW.md), the email Worker or a model credential. Review the [privacy notice](site/privacy.html) and [terms](site/terms.html) before any change to the fields or operator.
 
+## Check the comparison in a chat
+
+Suppose a library counts 24 distinct visitors one Thursday and 36 during the same two hours a week later. The later count is 12 higher, 1.5 times the first count, a 50% increase. One person could visit in both hours and count only once for the entire period. Ask for separate hourly counts before reporting an hourly average.
+
+In a host that renders [MCP Apps](https://developers.openai.com/plugins/build/chatgpt-ui), the attendance tool offers a comparison beside the conversation. Open **What can I report?** to see the evidence and limits. When the periods differ in length, the comparison shows both durations and leaves out the ratio and percentage. With a starting count of zero, neither relative measure is defined.
+
+The view reads the tool result supplied by the host. It makes no network requests, stores no figures and has no controls for sending messages. The other two tools have no view. A text client still receives the explanation and structured data. Check the host’s own wording separately. A client can omit a figure when summarizing a correct result.
+
 ## Build and test
 
 Run from the repository root with Node 22 or later, Python 3.9 or later and Wrangler 4.93.1. Use an empty output directory. The Python builder refuses to overwrite a ZIP.
@@ -21,9 +29,13 @@ npm ci --prefix hosting --ignore-scripts --no-audit --no-fund
 npm ci --prefix tests/browser --ignore-scripts --no-audit --no-fund
 python3 -B -m unittest discover -s tests -p 'test_*chat*.py'
 node --test hosting/tests/reporting-mcp.test.mjs
+node --test tests/browser/attendance-view.test.mjs
+STORY_REVIEW_TEST_BROWSER=webkit node --test tests/browser/attendance-view.test.mjs
 python3 -B scripts/build_chat_plugin.py --connected "$OUTPUT/synthesis-story-review-1.2.0.zip"
 wrangler dev --local --config hosting/reporting/wrangler.toml --ip 127.0.0.1 --port 8787
 ~~~
+
+The comparison tests use a local host with a sandboxed frame. Install the locked browser test dependencies and the corresponding Chromium and WebKit browsers first. For a live host test, use the same public example and inspect both the card and the written answer. Check for the three measures, comparable periods and the absence of an unsupported hourly estimate or claim about cause.
 
 With the Worker running, use another terminal in the repository. Install the browser versions matching the lockfile in `tests/browser`. The official client reads the connection in the actual ZIP. It accepts only loopback for local testing and the named product origin for a live check.
 

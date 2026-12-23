@@ -1,8 +1,10 @@
 import {Server} from "@modelcontextprotocol/sdk/server/index.js";
 import {WebStandardStreamableHTTPServerTransport} from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {readRequestBody} from "@modelcontextprotocol/sdk/server/requestBody.js";
-import {CallToolRequestSchema,ListToolsRequestSchema} from "@modelcontextprotocol/sdk/types.js";
+import {CallToolRequestSchema,ListToolsRequestSchema,ListResourcesRequestSchema,
+  ListResourceTemplatesRequestSchema,ReadResourceRequestSchema,McpError} from "@modelcontextprotocol/sdk/types.js";
 import {runTool,tools,version} from "./tools.mjs";
+import {attendanceResource,attendanceHTML} from "./attendance-view.mjs";
 import edition from "../../platforms/chat-plugin/connected.json" with {type:"json"};
 import connection from "../../platforms/chat-plugin/mcp.json" with {type:"json"};
 
@@ -56,7 +58,14 @@ async function dispatch(request,env) {
   let message;
   try { message=JSON.parse(body.text); } catch { return empty(400); }
   if (!message || typeof message!=="object" || Array.isArray(message)) return empty(400);
-  const server = new Server({name:"story-review-mcp",version},{capabilities:{tools:{}}});
+  const server = new Server({name:"story-review-mcp",version},{capabilities:{tools:{},resources:{}}});
+  server.setRequestHandler(ListResourcesRequestSchema,async()=>({resources:[attendanceResource]}));
+  server.setRequestHandler(ListResourceTemplatesRequestSchema,async()=>({resourceTemplates:[]}));
+  server.setRequestHandler(ReadResourceRequestSchema,async({params:{uri}})=>{
+    if (uri!==attendanceResource.uri) throw new McpError(-32002,"Unknown reporting resource");
+    return {contents:[{uri,mimeType:attendanceResource.mimeType,text:attendanceHTML,
+      _meta:{ui:{domain:serviceOrigin,prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}}}}]};
+  });
   server.setRequestHandler(ListToolsRequestSchema,async()=>({tools}));
   server.setRequestHandler(CallToolRequestSchema,async({params})=>runTool(params.name,params.arguments??{}));
   const transport = new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
