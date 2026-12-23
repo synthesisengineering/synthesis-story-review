@@ -1,6 +1,7 @@
 // A closed vocabulary for remote calls. Drafts and source text stay with the writer's host.
 import {libraryPractice} from "../../library-reading.mjs";
 import {hoursFollowUp, paragraphs, uncheckedDecisionPromises} from "../../writer-review.mjs";
+import {attendanceResource} from "./attendance-view.mjs";
 
 export const version = "1.2.0";
 const count = {type:"integer", minimum:0, maximum:1_000_000_000};
@@ -16,7 +17,8 @@ export const tools = [
   },
   {
     name:"compare_attendance_counts", title:"Compare two attendance counts",
-    description:"Check a public comparison requested by the writer. Use two counts with the same unit and the duration in minutes of each observation. Ask about missing units, incompatible definitions or unknown periods first. Do not send private figures. Use distinct_visitors only when the source counts people individually.",
+    description:"Compare two public counts at the writer’s request. For matching periods, report the difference, the ratio to the earlier count and the percentage change together when defined. Only entries have hourly rates. Use distinct_visitors only if the source distinguishes people. Ask about missing units, incompatible definitions or unknown durations first. Do not send private figures.",
+    _meta:{ui:{resourceUri:attendanceResource.uri}},
     inputSchema:shape({unit:{type:"string", enum:["entries","distinct_visitors"]},
       earlierCount:count, laterCount:count, earlierMinutes:minutes, laterMinutes:minutes}), annotations
   },
@@ -121,7 +123,7 @@ function compare({unit,earlierCount:a,laterCount:b,earlierMinutes:t,laterMinutes
     notes.push("A zero baseline has no defined percentage change.");
   }
   notes.push("These totals alone cannot establish a cause.");
-  return {unit,change:b-a, totalRatio, percentChange,
+  return {unit,earlier:{count:a,minutes:t},later:{count:b,minutes:u},change:b-a, totalRatio, percentChange,
     ratesPerHour:entries ? [a*60/t,b*60/u] : null, limits, explanation:notes.join(" ")};
 }
 

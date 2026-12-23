@@ -44,6 +44,36 @@ test("the plugin discovers only three closed, read-only operations",async()=>{
     }
   }
 });
+test("only attendance offers a read-only, self-contained comparison in compatible chats",async()=>{
+  const {tools:catalog}=await client.listTools();
+  const linked=catalog.filter(tool=>tool._meta?.ui?.resourceUri);
+  assert.deepEqual(linked.map(item=>item.name),[tools[1]]);
+  const uri=linked[0]._meta.ui.resourceUri;
+  assert.match(uri,/^ui:\/\/story-review\/attendance-v\d+\.html$/);
+  const {resources}=await client.listResources();
+  assert.deepEqual(resources.map(r=>r.uri),[uri]);
+  assert.equal(resources[0].mimeType,"text/html;profile=mcp-app");
+  assert.deepEqual((await client.listResourceTemplates()).resourceTemplates,[]);
+  const {contents}=await client.readResource({uri});
+  assert.equal(contents.length,1);
+  const [view]=contents;
+  assert.equal(view.uri,uri);
+  assert.equal(view.mimeType,resources[0].mimeType);
+  assert.equal(view._meta.ui.domain,endpoint.origin);
+  assert.deepEqual(view._meta.ui.csp,{connectDomains:[],resourceDomains:[]});
+  assert.match(view.text,/ui\/notifications\/tool-result/);
+  assert.doesNotMatch(view.text,/fetch\(|<iframe|<form|<script[^>]+src=|tools\/call|ui\/message|localStorage|innerHTML/i);
+  await assert.rejects(client.readResource({uri:uri+"?draft=fixture-sentinel"}),
+    e=>e.code===-32002 && !e.message.includes("fixture-sentinel"));
+});
+test("the result supplies both observation windows without a second tool call",async()=>{
+  const before=messages.filter(m=>m.method==="tools/call").length;
+  const data=await compare({unit:"distinct_visitors",earlierCount:24,laterCount:36,earlierMinutes:120,laterMinutes:120});
+  assert.deepEqual(data.earlier,{count:24,minutes:120});
+  assert.deepEqual(data.later,{count:36,minutes:120});
+  assert.deepEqual([data.change,data.totalRatio,data.percentChange,data.ratesPerHour],[12,1.5,50,null]);
+  assert.equal(messages.filter(m=>m.method==="tools/call").length,before+1);
+});
 test("the public exercise returns all 553 words, records, ratings and two calls with zero draft input",async()=>{
   const a=(await call(tools[0],{})).structuredContent;
   assert.equal(a.story,libraryTrial.input.draft);
