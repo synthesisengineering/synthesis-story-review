@@ -41,6 +41,13 @@ async function call(index,args){
   const result=await client.callTool({name:prompts.positive[index].tools_triggered,arguments:args});
   assert.ok(!result.isError,JSON.stringify(result.content).slice(0,150));
   assert.deepEqual(JSON.parse(result.content[0].text),result.structuredContent);
+  if(args.unit==="distinct_visitors"){
+    const reading=result.content[1];
+    assert.equal(reading.type,"text");
+    assert.equal(reading.text,result.structuredContent.explanation);
+    assert.match(reading.text,/24 to 36 distinct visitors.*12 more.*1\.5×.*50% increase/);
+    assert.match(reading.text,/hourly average.*counts for each hour/i);
+  }
   return result.structuredContent;
 }
 try {
