@@ -85,18 +85,36 @@ function compare({unit,earlierCount:a,laterCount:b,earlierMinutes:t,laterMinutes
     notes.push(`The record shows ${a} ${unitName} in ${duration(t)} and ${b} in ${duration(u)}.`);
     notes.push("Compare the same hours before judging a change in attendance.");
   } else {
-    if (a===b) {
+    const rising = b>a;
+    const relative = a && a!==b
+      ? `${measured(totalRatio)}× the earlier count (${measured(Math.abs(percentChange))}% ${rising ? "increase" : "decrease"})`
+      : null;
+    if (!entries) {
+      const period = `${t}-minute`;
+      const people = b===1 ? "distinct visitor" : "distinct visitors";
+      if (a===b) {
+        notes.push(`The count was unchanged at ${b} ${people} in each ${period} window.`);
+      } else {
+        notes.push(`Across two ${period} windows, the count ${rising ? "rose" : "fell"} from ${a} to ${b} ${people}.`);
+        const change = `${Math.abs(b-a)} ${rising ? "more" : "fewer"}`;
+        notes.push(relative ? `That is ${change}, or ${relative}.` : `That is ${change}.`);
+      }
+    } else if (a===b) {
       notes.push("The count was unchanged.");
-    } else if (a) {
-      const direction = b>a ? "increase" : "decrease";
-      const percent = measured(Math.abs(percentChange));
-      notes.push(`The later count was ${measured(totalRatio)}× the earlier count (${percent}% ${direction}).`);
+    } else if (relative) {
+      notes.push(`The later count was ${relative}.`);
     }
     notes.push("Check that the periods cover comparable hours and populations.");
   }
   if (entries) {
     limits.push("repeat_visits_possible");
     notes.push("Someone can enter more than once. A comparison of people needs records of distinct visitors.");
+  } else if ((t>60 && a>0) || (u>60 && b>0)) {
+    limits.push("no_hourly_breakdown");
+    notes.push("The same person can appear in more than one hour and count only once in the full period. An hourly average of distinct visitors requires counts for each hour.");
+  } else if (t<60 || u<60) {
+    limits.push("partial_hour");
+    notes.push("A count covering a period shorter than an hour cannot establish a full hour’s visitor count.");
   }
   if (!a) {
     limits.push("zero_baseline");
@@ -119,5 +137,8 @@ export function runTool(name,args) {
   const tool = tools.find(item=>item.name===name);
   if (!tool || !accepts(tool.inputSchema,args)) return {isError:true,content:[{type:"text",text:"Use only the listed fields and their permitted values. Leave drafts and excerpts in the conversation."}]};
   const data = operations.get(name)(args);
-  return {structuredContent:data,content:[{type:"text",text:JSON.stringify(data)}]};
+  const content=[{type:"text",text:JSON.stringify(data)}];
+  // Give chat clients the comparison and its reporting limit together in plain language.
+  if (data.unit==="distinct_visitors") content.push({type:"text",text:data.explanation});
+  return {structuredContent:data,content};
 }

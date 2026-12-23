@@ -75,7 +75,8 @@ test("equal lengths do not turn entries into distinct visitors",async()=>{
   assert.deepEqual(a.limits,["repeat_visits_possible"]);
 });
 test("distinct people are compared without invented hourly rates",async()=>{
-  const a=await compare({unit:"distinct_visitors",earlierMinutes:120,laterMinutes:120,earlierCount:24,laterCount:36});
+  const result=await call(tools[1],{unit:"distinct_visitors",earlierMinutes:120,laterMinutes:120,earlierCount:24,laterCount:36});
+  const a=result.structuredContent;
   assert.equal(a.ratesPerHour,null);
   assert.equal(a.change,12);
   assert.equal(a.totalRatio,1.5);
@@ -83,6 +84,34 @@ test("distinct people are compared without invented hourly rates",async()=>{
   assert.match(a.explanation,/1\.5× the earlier count/);
   assert.match(a.explanation,/50% increase/);
   assert.match(a.explanation,/cause/);
+  assert.deepEqual(a.limits,["no_hourly_breakdown"]);
+  assert.match(a.explanation,/same person.*more than one hour/i);
+  assert.deepEqual(JSON.parse(result.content[0].text),a);
+  const summary=result.content[1].text;
+  assert.match(summary,/24 to 36 distinct visitors/);
+  assert.match(summary,/120-minute/);
+  assert.match(summary,/12 more.*1\.5× the earlier count.*50% increase/);
+  assert.match(summary,/hourly average.*counts for each hour/i);
+  assert.doesNotMatch(summary,/\d+ (visitors )?per hour|12 to 18|12 → 18/);
+});
+test("distinct visitor summaries respect the observation period, direction and baseline",async()=>{
+  const summary=async(a,b,t=120,u=t)=>{
+    const result=await call(tools[1],{unit:"distinct_visitors",earlierCount:a,laterCount:b,earlierMinutes:t,laterMinutes:u});
+    assert.equal(result.structuredContent.ratesPerHour,null);
+    assert.deepEqual(JSON.parse(result.content[0].text),result.structuredContent);
+    return result.content[1].text;
+  };
+  assert.match(await summary(40,30),/10 fewer.*0\.75×.*25% decrease/);
+  assert.match(await summary(1,1),/unchanged.*1 distinct visitor\b/);
+  assert.match(await summary(0,1),/0 to 1 distinct visitor\b/);
+  assert.doesNotMatch(await summary(0,1),/×|%|Infinity|NaN/);
+  assert.doesNotMatch(await summary(0,0),/×|%|Infinity|NaN|hourly average/);
+  assert.doesNotMatch(await summary(1,2,60),/hourly average|more than one hour/);
+  assert.match(await summary(3,4,30),/shorter than an hour/);
+  const different=await summary(11,33,60,180);
+  assert.match(different,/11 distinct visitors in 60 minutes and 33 in 180 minutes/);
+  assert.doesNotMatch(different,/22 more|3×|200%/);
+  assert.equal((await call(tools[1],sample)).content.length,1);
 });
 test("comparisons describe drops, ties and small differences without reversing the ratio",async()=>{
   const same={unit:"distinct_visitors",earlierMinutes:120,laterMinutes:120};

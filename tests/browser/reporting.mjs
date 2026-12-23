@@ -96,6 +96,8 @@ for (const [name,engine,settings] of [
         if(i===2){
           assert.match(text,/12 more distinct visitors/);
           assert.match(text,/1\.5× the earlier count/);
+          assert.match(text,/24 to 36 distinct visitors/);
+          assert.match(text,/hourly average.*counts for each hour/i);
           assert.equal(text.match(/50%/g)?.length,1);
           assert.doesNotMatch(text,/per hour/);
         }
