@@ -1,4 +1,6 @@
-# Privacy policy for the Synthesis Story Review plugin
+# Privacy policy for the standalone Synthesis Story Review plugin
+
+This policy covers **version 1.1.2**, which runs in your chat host. If your plugin offers a library example or reporting tools, read the [connected edition’s privacy notice](https://storyreview-mcp.synthesiswork.org/privacy). Version **1.2.0** can ask a separate service to compare public counts or meeting actions. Check the proposed fields before using a tool.
 
 A reporter can paste a draft and a passage from a source into ChatGPT or Codex to get a second editorial read. Share only material you have permission to use there. If a source needs protection, remove names and identifying details before you start. You can try the [fictional library story](https://storyreview.synthesiswork.org/article-example.html) first.
 
@@ -6,7 +8,7 @@ A reporter can paste a draft and a passage from a source into ChatGPT or Codex t
 
 OpenAI processes the material you provide in the host application to produce the review. This may include names, quotations, unpublished reporting, files and audience notes. Your account settings and, on a managed account, your organization’s policies govern access to this material.
 
-The plugin supplies editorial instructions and a calculator. It has no server, account system or tracking code. It sends no copy of your draft, sources, ratings or review to the maintainer or the Story Review website. The maintainer retains no copies of these materials through the plugin. OpenAI can show the maintainer [usage statistics](https://developers.openai.com/plugins/deploy/analytics), such as installation counts and how often the skill runs.
+The standalone plugin supplies editorial instructions and a calculator. It has no server, account system or tracking code. It sends no copy of your draft, sources, ratings or review to the maintainer or the Story Review website. The maintainer retains no copies of these materials through the plugin. OpenAI can show the maintainer [usage statistics](https://developers.openai.com/plugins/deploy/analytics), such as installation counts and how often the skill runs.
 
 The calculator runs in the environment provided by the host. Its inputs are five ratings, with a dash for a missing rating. It prints the result without writing a file or contacting a service. The host may keep the calculation and its result with your conversation or task.
 

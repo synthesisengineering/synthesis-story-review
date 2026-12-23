@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "story-review": {
+      "url": "https://storyreview-mcp.synthesiswork.org/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

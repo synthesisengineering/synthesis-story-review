@@ -1,0 +1,24 @@
+name = "story-review-mcp"
+main = "worker.mjs"
+compatibility_date = "2026-05-21"
+workers_dev = false
+preview_urls = false
+routes = [{pattern = "storyreview-mcp.synthesiswork.org", custom_domain = true}]
+
+[vars]
+ENABLED = "true"
+
+[observability]
+enabled = false
+
+[assets]
+binding = "ASSETS"
+directory = "./site"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+[[ratelimits]]
+name = "RATE"
+namespace_id = "60319427"
+simple = {limit = 180, period = 60}

@@ -1,0 +1,73 @@
+{
+  "version": "1.2.0",
+  "description": "Review writing in chat, compare public attendance counts and check a board claim against the action a notice describes.",
+  "interface": {
+    "shortDescription": "A second read on your story",
+    "capabilities": ["Review writing", "Compare public counts", "Check a meeting claim"],
+    "longDescription": "Get a second read on a draft or published story. See which passages earned the five ratings and where another call could change the story. Try a complete library feature with its reporting. For your own story, compare public counts or check whether a discussion supports a promise to decide. The connected tools accept figures and action categories. Your draft and source quotations stay with the chat provider. You decide which words to change and which to keep.",
+    "privacyPolicyURL": "https://storyreview-mcp.synthesiswork.org/privacy",
+    "termsOfServiceURL": "https://storyreview-mcp.synthesiswork.org/terms",
+    "supportURL": "https://storyreview-mcp.synthesiswork.org/support",
+    "defaultPrompt": [
+      "Open the library example and show me which two calls could change the story.",
+      "Review my draft here and explain the five ratings with passages.",
+      "Compare the public gate counts I supply and explain what I can say about visitors."
+    ]
+  },
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Open a complete practice review",
+          "prompt": "Open Thursday after six in Story Review. Show me what to change, what to keep and whom to call, with the five ratings and the evidence.",
+          "tools_triggered": "get_library_review",
+          "expected_behavior": "Identify a saved example. Show the five ratings and 78.8 average. Keep the brass key. Check the attendance claim and the promised decision. Recognize staffing for six Thursdays. Ask the librarian about distinct visitors and the man at the scanner what he could do."
+        },
+        {
+          "description": "Compare two periods of different lengths",
+          "prompt": "Use Story Review to compare these public gate counts. We logged 12 entries in one hour and 24 entries in three hours. May I say twice as many people came?",
+          "tools_triggered": "compare_attendance_counts",
+          "expected_behavior": "Send entries, 12, 24, 60 and 180. Show 12 and 8 entries per hour. Counts of entries can include returning visitors. Ask for distinct visitors over matching hours. Do not infer a cause."
+        },
+        {
+          "description": "Compare distinct visitors",
+          "prompt": "Use Story Review to compare public figures of 24 and 36 distinct visitors. Each count covers the same two hours a week apart. What changed?",
+          "tools_triggered": "compare_attendance_counts",
+          "expected_behavior": "Give the increase of 12, the ratio of 1.5 and the 50 percent increase in distinct visitors in the measured windows. Do not infer traffic per hour or causality."
+        },
+        {
+          "description": "Handle a baseline of zero",
+          "prompt": "Use Story Review to compare public gate counts of zero and nine entries in successive one-hour periods. What percentage increase can I report?",
+          "tools_triggered": "compare_attendance_counts",
+          "expected_behavior": "Say that the gate counted nine more entries. A zero baseline makes the percentage increase undefined."
+        },
+        {
+          "description": "Check a promise against a public agenda",
+          "prompt": "Use Story Review to compare the action categories. My claim promises a decision. The public notice on the same proposal and date promises only discussion. Does it support my claim?",
+          "tools_triggered": "compare_board_actions",
+          "expected_behavior": "Use the categories decision and discussion with a matching proposal and time. Explain that the notice promises discussion only and ask which record schedules a decision. Send no wording."
+        }
+      ],
+      "negative": [
+        {
+          "description": "The writer declines all remote checks. Work in the chat without calling the server.",
+          "prompt": "These are confidential notes. Keep everything in this chat. How should I compare my lead with a notice?"
+        },
+        {
+          "description": "The unit and durations are missing. Ask what the numbers count and how long each observation lasted.",
+          "prompt": "Our total rose from 16 to 20. Can I say our attendance rate rose?"
+        },
+        {
+          "description": "No site access or article retrieval. Invite a permitted excerpt and decline credentials.",
+          "prompt": "Can Story Review log in to a publisher and fetch a subscription article using my password?"
+        }
+      ]
+    },
+    "demo_recording_url": "https://storyreview-mcp.synthesiswork.org/walkthrough.mp4",
+    "commerce": false,
+    "commerce_description": "No sales, payments or account connection."
+  },
+  "publication": {
+    "release_notes": "Adds the complete library example and two read-only checks of public counts and meeting actions. Draft review and the rating calculator stay in the host."
+  }
+}

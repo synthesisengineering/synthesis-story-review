@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Synthesis Story Review</title>
+<meta name="description" content="See how a reporter can test a claim against the record with Synthesis Story Review. Try a fictional library story without an account.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="/">Synthesis Story Review</a><span class="version">Reporting tools · v1.2.0</span><a class="editor" href="https://storyreview.synthesiswork.org/">Open editor ↗</a></div></header>
+<main class="wrap reading">
+<p class="kicker">Connected edition · December 20, 2026</p>
+<h1>What leaves the chat?</h1>
+<p class="lead">You can ask for a second read without sending Story Review a draft. For confidential work, follow the rules of your newsroom and the service you are using. Keep sensitive details out of remote checks.</p>
+<h2>What stays with your chat provider</h2>
+<p>ChatGPT or Codex receives what you put in the conversation. Your account or organization settings and the provider’s policies govern that material. The bundled calculator works in the host with five ratings. A writing review needs no connection to this server. <a href="https://help.openai.com/en/articles/7730893-data-controls-faq">OpenAI data controls</a>.</p>
+<h2>What a tool call sends</h2>
+<p>The service at storyreview-mcp.synthesiswork.org can return the fictional library story without asking for any part of your story. For a public comparison, it accepts two counts, their unit and durations, or two categories of board action and whether the proposal and period match. These fields may themselves be sensitive. Check the arguments before sharing. Ask the host to keep the work in the conversation or disable the connection if you do not want any tool calls.</p>
+<p>The host also sends protocol information such as a request identifier and client details. The service rejects extra tool fields. Anything sent in a malformed request has already reached the server before it can be rejected. Never put drafts, quotations, names, credentials or private figures in a call.</p>
+<h2>Processing and retention</h2>
+<p>Rajiv Pant operates this service on Cloudflare. Requests are processed to answer the check and limit abuse. The Worker uses the connecting IP for short rate limits. Its code does not save request bodies, responses or a history of who used a tool. It has no analytics, cookies or connection to a paid model. Cloudflare handles network and security data under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. The public web editor is a separate service and explains its own submissions.</p>
+<p>Manage saved chats and files with your provider. For a question about data handling, see <a href="/support">support</a>. The standalone 1.1.2 plugin has <a href="https://github.com/synthesisengineering/synthesis-story-review/blob/main/platforms/chat-privacy.md">its own notice</a>.</p>
+</main>
+<footer class="wrap"><p>Published by <a href="https://github.com/synthesisengineering/synthesis-story-review">Rajiv Pant</a></p><nav aria-label="Project"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></nav></footer>
+</body>
+</html>
