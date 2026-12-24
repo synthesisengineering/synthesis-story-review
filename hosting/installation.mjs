@@ -87,6 +87,8 @@ export function renderInstallation(html, installation, identity) {
         '<h3>About this installation</h3><p>Synthesis Story Review · ' + text + '</p><p>' + identity.help + '</p></section>');
   }
   if (!installation) return html;
+  // Operators choose their own identity. Never give them the public editor icons.
+  html = html.replace(/<!-- suite-icons -->[\s\S]*?<!-- \/suite-icons -->/, "");
   const {name, operator, logo} = installation;
   const title = '<span class="installation-brand">' + (logo ? '<img src="' + logo.file + '" alt="">' : "") + name + '</span>';
   const credit = '<p class="installation-credit">Operated by ' + operator + ' · Built with open-source <a href="about.html">Synthesis Story Review</a> (<a href="LICENSE">MIT license</a>).</p>';
