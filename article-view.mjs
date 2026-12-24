@@ -4,6 +4,7 @@ import { findingNote, passageNote, showWritingNotes, sourceReason, markChangedWo
 import {materialPanel} from "./material-view.mjs";
 import { DraftDecisions, pointScorecard } from "./article-edits.mjs";
 import {changedWords, levelComparison} from "./comparison-core.mjs";
+import {notebookDocument} from "./reporting-notebook.mjs";
 
 function el(tag, text, name) {
   const node=document.createElement(tag);
@@ -984,6 +985,54 @@ export function writerQuestionPanel(answer, locatePassage) {
   return section;
 }
 
+function notebookControl(questions) {
+  const section = el("details", null, "reporting-notebook");
+  section.append(el("summary","Take questions offline"),
+    el("p","Choose the contacts and questions to put in a new HTML file. Check the wording for private details. The file leaves out the rest of your review."));
+  const choices = questions.map(({prompt}) => {
+    const {who,question} = prompt;
+    const label = el("label");
+    const box = el("input");
+    box.type = "checkbox";
+    box.autocomplete = "off";
+    const words = el("span");
+    words.append(el("strong",who), " ", question);
+    label.append(box, words);
+    section.append(label);
+    return {box,who,question};
+  });
+  const save = button("Download notebook", "note-button");
+  save.disabled = true;
+  const status = el("p",null,"decision-status");
+  status.setAttribute("role","status");
+  section.addEventListener("change", () => {
+    save.disabled = !choices.some(({box}) => box.checked);
+    status.textContent = "";
+  });
+  save.addEventListener("click", () => {
+    const selected = choices.filter(({box}) => box.checked).map(({who,question}) => ({who,question}));
+    if (!selected.length) return;
+    try {
+      const file = new Blob([notebookDocument(selected)], {type:"text/html;charset=utf-8"});
+      const url = URL.createObjectURL(file);
+      const link = el("a");
+      link.href = url;
+      link.download = "reporting-notebook.html";
+      section.append(link);
+      try { link.click(); }
+      finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url),30000);
+      }
+      status.textContent = "Look for reporting-notebook.html in your downloads. Open it in a browser to take notes.";
+    } catch {
+      status.textContent = "Your browser couldn’t create the file. You can copy each question above.";
+    }
+  });
+  section.append(save,status,el("p","Open the file in a browser to record answers and decide what changes in your story. These notes stay separate from your draft and never go to the reviewer."));
+  return section;
+}
+
 export function reportingPanel(decision, locatePassage) {
   const {passage,evidence} = decision;
   const panel = el("section",null,"reporting-decision");
@@ -1010,8 +1059,9 @@ export function reportingPanel(decision, locatePassage) {
     columns.append(record);
   }
   panel.append(columns);
+  const questions = reportingQuestions(decision);
   let activeCopy;
-  for (const {heading, prompt} of reportingQuestions(decision)) {
+  for (const {heading, prompt} of questions) {
     const question = el("div",null,"reporting-follow-up");
     const control = copyControl("Copy question", () => prompt.question);
     const label = "Copy question for " + prompt.who;
@@ -1024,6 +1074,7 @@ export function reportingPanel(decision, locatePassage) {
     question.append(el("h4",heading),el("p",prompt.question,"reporting-question"),el("p",prompt.impact),control.group);
     panel.append(question);
   }
+  if (questions.length) panel.append(notebookControl(questions));
   return panel;
 }
 

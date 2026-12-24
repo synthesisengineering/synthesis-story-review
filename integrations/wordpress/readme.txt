@@ -3,7 +3,7 @@ Tags: block editor, editing, journalism, fact checking
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.7
+Stable tag: 0.4.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -51,6 +51,11 @@ When the first heading in your editing plan has focus, press Shift+Tab to show t
 
 The reviewer can read a caption or a row in a table. Check the photograph, video, recording or original embedded post yourself. The panel lists these items under What to check yourself. Open Preview the story text to see the words in the current post or excerpt before you run a review.
 
+= How do I take a question into an interview? =
+Under Start with the reporting, open Take questions offline. Select the contacts and questions you need. Choose Download notebook and open the HTML file in a browser. In the library example, you can ask the visitor about the extra time and the librarian about the count. The two questions could lead to different edits.
+
+The notebook sends nothing to WordPress or the reviewer. Tick the parts you want to copy, print or save. Read the preview and use Save text before closing. The original HTML file keeps the questions you downloaded. Store the file, text and clipboard copies according to your newsroom’s rules.
+
 = Which reporting will the reviewer see? =
 Give each record a name and paste the passage you want checked. For example, use one record for a gate log and another for a board notice. Choose Add another record for each source. The list above Run review shows which records will go with your post. Select a name to check or correct its passage.
 
@@ -92,6 +97,9 @@ You can read the finding and copy it. Automatic editing requires a current, edit
 The plugin shares its editorial rubric, source checks and review interface with the [open-source project](https://github.com/synthesisengineering/synthesis-story-review). The source and reproducible build are under integrations/wordpress.
 
 == Changelog ==
+
+= 0.4.0 =
+* Take selected reporting questions offline. Write down what you learned and choose which notes to share without changing your post.
 
 = 0.3.7 =
 * Copy one interview question or choose questions to share with an editor. Review the exact text before copying.

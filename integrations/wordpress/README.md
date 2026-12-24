@@ -64,6 +64,12 @@ For a no-key demonstration, open **Tools → Story Review**. Read the gate log a
 
 Use **Copy question** to take one question into your interview notes. To share a reporting plan, open **Choose notes for an editor**. In the library example you can select the visitor question, the records question or both. The preview pairs each question with the person to ask. Source excerpts have separate checkboxes. If your browser blocks the clipboard, use your device’s Copy command on the selected text.
 
+### Take a question to an interview
+
+In the practice review, open **Take questions offline**. Select the question for the man at the scanner and choose **Download notebook**. Open the HTML file in a browser. Look for the visitor’s question. The question for the librarian stays in the review.
+
+Try writing a story decision without filling in a reply. Select only **Story decision** and read the preview. **Save text** keeps just those words. Changing the selected decision clears the selection so you can check the new wording. Save what you need before closing. The notebook never sends your answers to WordPress or the reviewer.
+
 ## Checking a build
 
 Run the packaging tests from the repository root. They require PHP on the command path or the `PHP_BINARY` environment variable pointing to a PHP executable. The tests compare the packaged adapter with the standalone reviewer for a full story, an excerpt, a question from the writer, an ordered guide, independent FAQ answers, question headings without an assigned reading order, linked records, page components, sports listings and Unicode text.
