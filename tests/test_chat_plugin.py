@@ -58,6 +58,7 @@ class ChatPlugin(unittest.TestCase):
             for name in ("composerIcon", "logo"):
                 self.assertEqual(ui[name], "./assets/story-review.png")
                 icon = package.read(ui[name][2:])
+                self.assertEqual(icon, (ROOT / "extensions/chrome/icons/icon-128.png").read_bytes())
                 self.assertEqual(icon[:8], b"\x89PNG\r\n\x1a\n")
                 self.assertEqual(struct.unpack(">II", icon[16:24]), (128, 128))
             self.assertEqual(package.read("LICENSE"), (ROOT / "LICENSE").read_bytes())

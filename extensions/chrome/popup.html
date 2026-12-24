@@ -7,24 +7,25 @@
 </head>
 <body>
   <header>
+    <img src="icons/icon-32.png" srcset="icons/icon-128.png 4x" width="32" height="32" alt="">
     <h1>Synthesis Story Review</h1>
     <p class="tagline">Bring an article or a passage into the editor.</p>
   </header>
 
   <main>
     <button type="button" id="check-page" class="primary-button">Preview this article</button>
-    <button type="button" id="check-selection" class="secondary-button">Review my selection</button>
+    <button type="button" id="check-selection" class="secondary-button">Open my selection in the editor</button>
 
     <details>
       <summary>Or paste text</summary>
-      <textarea id="paste-area" rows="6" placeholder="Paste the passage you want to open in the editor."></textarea>
-      <button type="button" id="check-paste" class="secondary-button">Review this text</button>
+      <textarea id="paste-area" rows="6" aria-label="Passage to open in the editor" placeholder="Paste a passage here."></textarea>
+      <button type="button" id="check-paste" class="secondary-button">Open pasted text in the editor</button>
     </details>
 
     <p id="capture-status" role="status"></p>
     <p class="info">
-      Opens the open source web app at <code>tools.synthesiswriting.org/slopcheck</code>.
-      You can check or edit the text before choosing Review my draft.
+      Opens <code>storyreview.synthesiswork.org</code>.
+      Check or edit the text there. You decide when to choose <strong>Review my draft</strong>.
     </p>
   </main>
 

@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import re
 import runpy
+import struct
 import unittest
 from unittest.mock import patch
 
@@ -78,12 +79,33 @@ class InstallationCopyTests(unittest.TestCase):
         manifest = json.loads((ROOT / "extensions/chrome/manifest.json").read_text())
         self.assertEqual(manifest["host_permissions"], [origin + "/*"])
         self.assertEqual(manifest["name"], "Synthesis Story Review")
+        self.assertEqual(manifest["homepage_url"], origin + "/")
+        popup = (ROOT / "extensions/chrome" / manifest["action"]["default_popup"]).read_text()
+        self.assertIn("<code>" + origin.split("://")[1] + "</code>", popup)
         self.assertIn(origin + "/", (ROOT / "extensions/chrome/capture.mjs").read_text())
         package = json.loads((ROOT / "packages/npm/package.json").read_text())
         self.assertEqual(package["name"], "@synthesiswork/story-review")
         self.assertEqual(package["homepage"].rstrip("/"), origin)
         self.assertIn(origin + "/", (ROOT / "scripts/build_distribution.py").read_text())
         self.assertIn('TITLE = "Synthesis Story Review"', (ROOT / "scripts/cut_release.py").read_text())
+
+    def test_extension_icons_match_the_toolbar_and_popup(self):
+        folder = ROOT / "extensions/chrome"
+        manifest = json.loads((folder / "manifest.json").read_text())
+        icons = manifest["icons"]
+        self.assertEqual(icons, manifest["action"]["default_icon"])
+        self.assertTrue({"16", "32", "48", "128"}.issubset(icons))
+        for size, path in icons.items():
+            with self.subTest(path=path):
+                data = (folder / path).read_bytes()
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual(struct.unpack(">II", data[16:24]), (int(size), int(size)))
+        popup = (folder / manifest["action"]["default_popup"]).read_text()
+        image = re.search(r'<img\b[^>]*src="' + re.escape(icons["32"]) + r'"[^>]*>', popup)
+        self.assertIsNotNone(image)
+        self.assertIn('alt=""', image.group())
+        self.assertIn("<h1>" + manifest["name"] + "</h1>", popup)
+        self.assertIn("](" + icons["32"] + ")", (folder / "README.md").read_text())
 
     def test_page_shows_every_published_command(self):
         for command in PUBLISHED:

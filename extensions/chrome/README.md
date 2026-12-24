@@ -1,5 +1,7 @@
 # Review a selection or a published article in Chrome or Edge
 
+![Story Review pencil and page](icons/icon-32.png) Look for the pencil on a plum square in your toolbar. It opens Synthesis Story Review at [storyreview.synthesiswork.org](https://storyreview.synthesiswork.org/). You can read the text there before you send it to a reviewer.
+
 Select words on a publisher’s page and choose **Review this selection in Synthesis Story Review** in the context menu. The editor opens with that passage ready to review. To bring in the whole article, choose **Preview this article in Synthesis Story Review**, then **Preview article** in the editor. Check the headline and last paragraph. You can repair an incomplete extract or paste the text yourself before choosing **Review my draft**.
 
 The toolbar also accepts pasted text. The extension transfers a selection into the editor tab and keeps it out of the address bar and extension storage. Preview contacts the publisher for a public page. Choosing **Review my draft** sends the text and any reporting record to the named reviewer. [Editor and privacy note](https://storyreview.synthesiswork.org/#draft-privacy)
@@ -14,4 +16,6 @@ If you installed this extension under the name SlopCheck, update your checkout a
 
 ## Distribute a browser extension
 
-The [manifest](manifest.json) defines the version, icons and permissions. Package the contents with the manifest at the archive root. Store publication is a separate decision for the operator. The stores describe their own submission requirements. [Chrome Web Store](https://developer.chrome.com/docs/webstore/publish) · [Microsoft Edge Add-ons](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)
+The [manifest](manifest.json) defines the version, icons and permissions. Package the contents with the manifest at the archive root. Check that both `icons` and `action.default_icon` point to the same 16, 32, 48 and 128 pixel images. Pin the extension and check the pencil at standard and high display densities.
+
+Store publication is a separate decision for the operator. The stores describe their own submission requirements. [Chrome Web Store](https://developer.chrome.com/docs/webstore/publish) · [Microsoft Edge Add-ons](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)
