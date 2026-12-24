@@ -146,7 +146,7 @@ function showReading(host,current,{prior,restore,reread,onEdit,kept=[],storyCopy
     notice.textContent="";
     onEdit?.(current);
   },{
-    editorBridge:draftBridge, giveFeedback:feedback.open, keptPassages:kept, storyCopy,
+    submittedInput:input, editorBridge:draftBridge, giveFeedback:feedback.open, keptPassages:kept, storyCopy,
     // The evidence can be several screens away from the five scores.
     ratingReturn:id=>{
       const back=button("Back to scores",()=>{
@@ -361,7 +361,7 @@ function mountEditor(host,postId,wp) {
     if (!same) messages.push(translate("The reading scope changed. Return to the reviewed post or block to copy its text."));
     else if (!snapshot.draft) messages.push(translate("The reviewed text is no longer in the post."));
     else if (!active.bridge.matches()) messages.push(translate("Your post changed. These scores and notes refer to an earlier version."));
-    if (!reporting.matches(active.input)) messages.push(translate("Your reporting changed. The fact check uses the earlier records."));
+    if (!reporting.matches(active.input)) messages.push(translate("Your reporting changed. This review uses the earlier records."));
     const text=messages.length ? messages.join(" ")+" "+translate("Run a new review when you want to check the changes.") : "";
     if (changed.textContent!==text) changed.textContent=text;
     changed.hidden=!text;

@@ -529,6 +529,33 @@ test("words in the record's clause outside a matching passage are reported besid
     [["same words", {before:{text:"a b c d e f g h i j k l"}, after:{text:"a b c d e f g h i j k l"}}]]);
 });
 
+test("a warning can reach past a parenthetical phrase to a missing negative", () => {
+  for (const start of ["Do not", "Don’t", "Never"]) {
+    const [found] = read("“Open the bridge at noon.”", "NOTICE: " + start + ", under any condition, open the bridge at noon.");
+    assert.equal(found.result, "same words");
+    assert.equal(found.passage.text, "open the bridge at noon");
+    assert.deepEqual(found.changes, []);
+    assert.deepEqual(found.beyond, {before:{text:start + ", under any condition"}});
+  }
+});
+
+test("conditions on either side of a passage survive commas", () => {
+  const [found] = read("“Open the bridge at noon.”", "If the inspection passes, open the bridge at noon, but only if the tide is low.");
+  assert.deepEqual(found.beyond, {before:{text:"If the inspection passes"}, after:{text:"but only if the tide is low"}});
+  const [mixed] = read("“Open the bridge at noon.”", "Open the footbridge at noon, unless the tide rises.");
+  assert.equal(mixed.result, "compare wording");
+  assert.deepEqual(mixed.beyond, {after:{text:"unless the tide rises"}});
+});
+
+test("a condition in another remark or beyond the context limit stays out", () => {
+  for (const text of [
+    "Do not return. Open the bridge at noon, she said.",
+    "If asked, she said, “Open the bridge at noon,” and left.",
+    "Open the bridge at noon. Only the caretaker has a key.",
+    "Do not, a b c d e f g h i j k l, open the bridge at noon.",
+  ]) assert.equal(read("“Open the bridge at noon.”", text)[0].beyond, undefined, text);
+});
+
 test("a passage that fills its clause in the record carries no words from outside it", () => {
   const bounded = ["The water is safe.", "“The water is safe,” she said on Monday.", "The water is safe, she said on Monday.",
     "MAYOR: The water is safe; we tested it.", "She paused. The water is safe! Nobody argued.", "Well, the water is safe, I think."];

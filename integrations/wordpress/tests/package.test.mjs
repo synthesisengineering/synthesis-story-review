@@ -94,6 +94,17 @@ before(async()=>{
 });
 after(async()=>{if (folder) await rm(folder,{recursive:true,force:true});});
 
+test("the installed quotation check finds both sides of a passage in the second record",async()=>{
+  const {quotationWording}=await import(pathToFileURL(join(target,"engine","quotation-wording.mjs")));
+  const records=[saved.input.source,{name:"Bridge notice",
+    text:"Do not, under any condition, open the footbridge on Friday at noon, if the river is high."}];
+  const matches=quotationWording("The warden said, “Open the footbridge on Friday at noon.”",records);
+  assert.equal(matches.length,1);
+  assert.equal(matches[0].record,"Bridge notice");
+  assert.equal(matches[0].result,"same words");
+  assert.deepEqual(matches[0].beyond,{before:{text:"Do not, under any condition"},after:{text:"if the river is high"}});
+});
+
 test("installed PHP keeps WordPress login material out of review receipts and fingerprints",async()=>{
   const files=(await readdir(target,{recursive:true})).filter(name=>name.endsWith(".php"));
   assert.ok(files.includes(join("includes","operations.php")) && files.includes(join("includes","reviews.php")));

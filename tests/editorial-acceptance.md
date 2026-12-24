@@ -74,7 +74,7 @@ A source may establish an underlying fact while the writer still needs to introd
 
 Attach a record that says “Sales rose 40% in the third quarter.” Quote it in a nonfiction draft as “Sales rose 40,” followed by the speaker’s tag. Under **Quotation wording** the note should say the wording differs and list “%” as in the record only. Repeat with the draft quoting “Sales rose 40%,”. The note should report the same words and list “in the third quarter” as the record’s words after the passage.
 
-Then attach “Do not, under any condition, open the bridge at noon.” and quote “open the bridge at noon.” The note reports the same words and lists nothing before the passage, because it stops reading at a comma. Record whether the writer would have caught the missing “Do not” without the note. Matching words cannot settle what the speaker meant.
+Then attach “Do not, under any condition, open the bridge at noon.” and quote “open the bridge at noon.” The note should report the same words and show “Do not, under any condition” before the quoted passage. Try “Open the bridge at noon, unless the river rises.” The note should show “unless the river rises” after the passage. Ask the writer what each notice allows. Check that the five ratings stay unchanged.
 
 ## Running the cases with an editor
 

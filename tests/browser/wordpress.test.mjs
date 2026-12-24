@@ -12,7 +12,7 @@ import {libraryTrial} from "../../library-reading.mjs";
 import {reviewEngineVersion,serializeReview} from "../../review-contract.mjs";
 import {readArticle} from "../../article-review.mjs";
 import {checkDecisionJumps} from "./decision-jumps.mjs";
-import {checkReportingQuestions} from "./reporting-questions.mjs";
+import {captureReportingView,checkReportingQuestions} from "./reporting-questions.mjs";
 
 const button=(root,name)=>root.getByRole("button",{name,exact:true});
 const origin="https://wordpress.example.test";
@@ -220,6 +220,57 @@ async function openLibraryReading(page) {
   await page.locator(".component-scores button").first().waitFor();
   assert.equal(await page.locator(".component-scores button").count(),5);
 }
+
+for (const mode of ["native","private"]) test("WordPress compares quoted words with the submitted records on "+mode,async t=>{
+  await withInstalledEditor(t,async page=>{
+    const {source,draft}=libraryTrial.input;
+    const extra=" The warden said, “Open the footbridge on Friday at noon.”";
+    const notice={name:"Bridge notice",text:"Do not, under any condition, open the footbridge on Friday at noon, if the river is high."};
+    const reply=structuredClone(libraryTrial.reply);
+    for (const fact of reply.facts) if (fact.evidence) fact.evidence.name=source.name;
+    await page.locator(".story-form").waitFor();
+    await page.evaluate(text=>{window.delayReply=true;window.postChanges.append(text);},extra);
+    const rows=page.locator(".source-input");
+    for (const [i,record] of [source,notice].entries()) {
+      if (i) await button(page,"Add another record").click();
+      await rows.nth(i).getByLabel("Name of the record").fill(record.name);
+      await rows.nth(i).getByLabel("Passage from the record").fill(record.text);
+    }
+    await button(page,"Run review").click();
+    await page.waitForFunction(()=>typeof window.finish==="function");
+    const input=await page.evaluate(()=>window.requests[0].data.input);
+    assert.equal(input.draft,draft+extra);
+    assert.deepEqual(input.sources,[source,notice]);
+    if (mode==="private") {
+      const reading=await readArticle(input,async()=>JSON.stringify(reply));
+      const result=await serializeReview(input,reading,{provider:"Example",model:"Desk reader"});
+      await page.evaluate(data=>{window.serviceReply=data;window.finish();},result);
+    } else {
+      await page.evaluate(raw=>{window.savedReply=raw;window.finish();},JSON.stringify(reply));
+    }
+    const note=page.getByRole("region",{name:"Quotation wording"});
+    await note.waitFor();
+    const row=note.locator("li").filter({hasText:"Bridge notice"});
+    const warning=row.getByText(/before it, “Do not, under any condition” and after it, “if the river is high”/);
+    await warning.waitFor();
+    assert.equal(await row.locator("blockquote").count(),2);
+    assert.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const scores=await page.locator(".component-scores button").allTextContents();
+    assert.deepEqual(scores.map(s=>Number(s.match(/(\d+)\/100/)[1])),[82,84,86,48,94]);
+    assert.match(await page.locator(".fact-panel").textContent(),/2 source matches to confirm .*2 claims to check/);
+    if (process.env.STORY_REVIEW_TEST_SCREENSHOTS) {
+      const engine=page.context().browser().browserType().name();
+      await row.evaluate(el=>el.scrollIntoView({block:"center"}));
+      await captureReportingView(page,join(process.env.STORY_REVIEW_TEST_SCREENSHOTS,
+        ["wordpress-quote",mode,engine,page.viewportSize().width].join("-")),row);
+    }
+    const original=await note.textContent();
+    await rows.nth(1).getByLabel("Passage from the record").fill("A corrected notice.");
+    assert.match(await page.locator(".review-changed").innerText(),/uses the earlier records/);
+    assert.equal(await note.textContent(),original);
+    assert.equal(await page.evaluate(()=>window.requests.length),1);
+  },{post:true,mode});
+});
 
 test("WordPress pauses for a changed reviewer without losing the library story or sending automatically",async t=>{
   await withInstalledEditor(t,async page=>{
