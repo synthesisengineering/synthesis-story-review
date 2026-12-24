@@ -6,9 +6,13 @@
 }
 .sitebar { border-top: 3px solid #762e49; border-bottom: 1px solid var(--border); }
 .sitebar .brand { position:relative; padding-inline-start:2.9rem; white-space:normal; overflow-wrap:anywhere; }
-.sitebar .brand::before {
-  content:""; position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%);
-  width:2.3rem; height:2.3rem; background:url("story-review.svg") no-repeat center/contain;
+.sitebar .brand::before,
+.sitebar .suite-symbol {
+  position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%);
+  width:2.3rem; height:2.3rem;
+}
+.sitebar .brand:not(:has(.suite-symbol))::before {
+  content:""; background:url("story-review.svg") no-repeat center/contain;
 }
 .sitebar .brand:has(.installation-brand) { padding-inline-start:0; }
 .sitebar .brand:has(.installation-brand)::before { content:none; }
@@ -370,8 +374,7 @@
 @media (max-width: 38rem) {
   .bar-inner, .guide-main, .editor-identity, .installation-credit { width: calc(100% - 2.1rem); }
   .sitebar .brand { font-size: clamp(.94rem, 4.65vw, 1.17rem); padding-inline-start: 2rem; }
-  .sitebar .brand::before, .sitebar .brand::after { width: .74rem; height: 1.25rem; top: calc(50% - .68rem); }
-  .sitebar .brand::after { inset-inline-start: .84rem; }
+  .sitebar .brand::before, .sitebar .suite-symbol { width: 1.6rem; height: 1.6rem; }
   .sitebar .editor-identity { font-size: .73rem; }
   .sitebar .page-links { justify-content: space-between; }
   .sitebar .page-links a { font-size: .82rem; }
@@ -488,8 +491,8 @@
   .editor-main #provider-disclosure { margin-top: .3rem; }
 }
 @media (max-width: 23rem) {
-  .sitebar .brand { padding-inline-start: 0; }
-  .sitebar .brand::before, .sitebar .brand::after { content: none; }
+  .sitebar .brand { padding-inline-start: 1.65rem; }
+  .sitebar .brand::before, .sitebar .suite-symbol { width: 1.35rem; height: 1.35rem; }
   .editor-main .editor-welcome h2 { font-size: clamp(1.25rem, 7.25vw, 1.6rem); }
   .editor-main .draft-meta label { width: 100%; justify-content: space-between; }
 }

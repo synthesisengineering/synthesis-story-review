@@ -83,6 +83,7 @@ class LearningSiteTest(unittest.TestCase):
                 header = text.split("</header>", 1)[0]
                 self.assertIn('class="editor-identity"', header, page)
                 self.assertIn("Public site", header)
+                self.assertEqual(header.count('<svg class="suite-symbol" aria-hidden="true"'), 1, page)
                 self.assertIn("No publisher plugins", header)
                 version = re.search(r"v\d{4}\.\d+\.\d+ · build [0-9a-f]{10}", header).group()
                 self.assertIn(version, (out / "wrangler.toml").read_text())
@@ -190,6 +191,8 @@ class LearningSiteTest(unittest.TestCase):
                 header = html.split('<header class="sitebar">', 1)[1].split('</header>', 1)[0]
                 with self.subTest(name=name):
                     self.assertIn("Copy Desk", header)
+                    self.assertNotIn('class="suite-symbol"', header)
+                    self.assertNotIn("story-review-small.svg", header)
                     self.assertIn("Operated by Example &amp; Co.", header)
                     self.assertIn("Synthesis Story Review", header)
                     self.assertIn('href="LICENSE"', header)
