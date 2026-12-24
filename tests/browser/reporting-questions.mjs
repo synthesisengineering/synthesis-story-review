@@ -1,5 +1,34 @@
 import assert from "node:assert/strict";
 import {join} from "node:path";
+import {readFile, writeFile} from "node:fs/promises";
+import {devices} from "playwright-core";
+
+// Playwright temporarily inserts an inline stylesheet on WebKit screenshots.
+// Use a native viewport frame there so the page's CSP is tested without any
+// edits to its styles, including on file: pages and downloaded notebooks.
+export async function captureReportingView(page, path, element) {
+  if (page.context().browser().browserType().name() !== "webkit") {
+    return (element ?? page).screenshot({path:path+".png"});
+  }
+  if (element) await element.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  let nextFrame, timer;
+  const frame = new Promise(resolve => { nextFrame = resolve; });
+  await page.screencast.start({
+    size:page.viewportSize(), quality:95, onFrame:({data}) => nextFrame(data)
+  });
+  try {
+    const timeout = new Promise((_,reject) => {
+      timer = setTimeout(() => reject(new Error("No WebKit screen frame")),5000);
+    });
+    const image = await Promise.race([frame,timeout]);
+    assert.ok(image.length > 0);
+    await writeFile(path+".jpg", image);
+  } finally {
+    clearTimeout(timer);
+    await page.screencast.stop();
+  }
+}
 
 // The same saved feature appears in the web editor and the WordPress shadow root.
 export async function checkReportingQuestions(page, edition) {
@@ -19,10 +48,59 @@ export async function checkReportingQuestions(page, edition) {
     if (!shots) return;
     const viewport = page.viewportSize();
     const engine = page.context().browser().browserType().name();
-    await element.screenshot({path:join(shots,[edition,engine,viewport.width,name].join("-")+".png")});
+    await captureReportingView(element.page(),join(shots,[edition,engine,viewport.width,name].join("-")),element);
   }
 
   await plan.waitFor();
+  const notebook = plan.locator(".reporting-notebook");
+  const panel = notebook.locator("summary");
+  await panel.focus();
+  await page.keyboard.press("Enter");
+  const download = button(notebook,"Download notebook");
+  assert.ok(await download.isDisabled());
+  await notebook.getByRole("checkbox",{name:new RegExp("branch librarian")}).check();
+  assert.ok(await notebook.evaluate(node=>node.scrollWidth<=node.clientWidth+1));
+  await capture(notebook,"notebook-choice");
+  const [sheet] = await Promise.all([page.waitForEvent("download"),download.click()]);
+  assert.equal(sheet.suggestedFilename(),"reporting-notebook.html");
+  const html = await readFile(await sheet.path(),"utf8");
+  assert.ok(html.includes(records) && !html.includes(interview));
+  assert.doesNotMatch(html,/gate counts each|brass key|will consider/i);
+  // The editor owns its page context. Open a separate, disposable one as a
+  // writer would when opening a downloaded notebook in a fresh browser tab.
+  const viewport = page.viewportSize();
+  const local = await page.context().browser().newPage(viewport.width === devices["iPhone 13"].viewport.width ? devices["iPhone 13"] : {viewport});
+  const issues=[];
+  local.on("pageerror",error=>issues.push(error.message));
+  local.on("console",message=>{if(message.type()==="error")issues.push(message.text());});
+  await local.route("**/*",route=>{issues.push(route.request().url());return route.abort();});
+  try {
+    local.setDefaultTimeout(5000);
+    await local.setContent(html);
+    assert.equal(await local.locator(".layout").evaluate(el => getComputedStyle(el).display),"grid");
+    const output = local.locator("#preview");
+    const entry = local.locator("#list article").first();
+    assert.equal(await entry.getByLabel("What to ask").inputValue(),records);
+    await entry.getByLabel("What you learned").fill("For my own reference only.");
+    await entry.getByLabel("What changes in the story?").fill("Report gate entries.");
+    await entry.getByRole("checkbox",{name:"Story decision"}).check();
+    assert.equal(await output.inputValue(),"Story decision\nReport gate entries.");
+    assert.ok(await local.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await capture(local.locator("main"),"notebook-preview");
+    const [text] = await Promise.all([local.waitForEvent("download"),button(local,"Save text").click()]);
+    assert.equal(await readFile(await text.path(),"utf8"),await output.inputValue());
+    await entry.getByLabel("What changes in the story?").fill("Check the count.");
+    assert.equal(await output.inputValue(),"");
+    assert.ok(await button(local,"Save text").isDisabled());
+    await button(local,"+ Add a question").click();
+    assert.equal(await local.locator("#list article").count(),2);
+    assert.equal(await entry.getByLabel("What you learned").inputValue(),"For my own reference only.");
+    assert.deepEqual(issues,[]);
+  } finally {
+    await local.close();
+    await page.bringToFront();
+  }
+  await panel.click();
   await notes.locator("summary").click();
   assert.equal(await choice(interview).count(),1,"Interview can be selected separately");
   assert.equal(await choice(records).count(),1,"Records request can be selected separately");
@@ -97,6 +175,9 @@ export async function checkReportingQuestions(page, edition) {
   await button(page,"Compare the saved readings").click();
   await notes.locator("summary").click();
   assert.equal(await questions.count(),1);
+  assert.equal(await notebook.locator("input:checked").count(),0);
+  assert.equal(await notebook.locator("input").count(),1);
+  assert.match(await notebook.textContent(),/board clerk/);
   assert.equal(await choice(records).count(),0);
   assert.equal(await choice(interview).count(),0);
   assert.equal(await selected(),0);

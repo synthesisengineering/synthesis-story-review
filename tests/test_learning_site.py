@@ -35,6 +35,16 @@ class PageLinks(HTMLParser):
 
 
 class LearningSiteTest(unittest.TestCase):
+    def test_reporting_notebook_ships_to_pages_and_both_installed_hosts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            prepare(out, "00000000-0000-0000-0000-000000000000", "2", "test")
+            asset = "reporting-notebook.mjs"
+            self.assertEqual((out / "public" / asset).read_bytes(), (ROOT / asset).read_bytes())
+            self.assertIn(asset, (ROOT / "hosting" / "public-editor-assets.mjs").read_text())
+            for page in ("index.html", "tutorial.html"):
+                self.assertIn("Download notebook", (out / "public" / page).read_text())
+
     def test_pages_start_without_a_script_waterfall_under_the_deployed_policy(self):
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp)

@@ -4,5 +4,6 @@ export const publicEditorAssets = ["index.html","estimate.html","involvement.mjs
   "style.css","learn.css","tutorial.mjs","practice-comparison.mjs","footbridge-reading.mjs","app.js","account-review.mjs","article-review.mjs","article-edits.mjs","article-view.mjs",
   "writer-review.mjs","writer-view.mjs","reporting-intake.mjs","reporting-sources.mjs","game-listings.mjs","providers.js","model-api.mjs","editorial-rubric.json","editorial-report.mjs","LICENSE",
   "review-contract.mjs","compare.html","compare.mjs","compare.css","comparison-core.mjs","compare-transfer.mjs",
+  "reporting-notebook.mjs",
   "evaluation/library-pair.mjs","evaluation/recorded-pair.mjs","evaluation/recordings/library-before.json",
   "evaluation/recordings/library-after.json","developers.html","draft-intake.mjs","draft-links.mjs","page-capture.mjs","article-coverage.mjs","material-view.mjs"];
