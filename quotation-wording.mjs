@@ -306,21 +306,35 @@ function readToEdge(place, quote, source) {
     span:{start:words[first].start, end:words[last].end}};
 }
 
-// The record's words in the same clause just before and just after the
-// passage, up to `edgeWords` each way. A quotation can match word for word
-// and still leave out the "Do not" before it or the "if it rains" after it.
-// A comma or the end of a remark stops the reading, so a speaker's tag set
-// off by a comma is left out.
+// Show the rest of the clause. A comma often sets off a speaker's name,
+// but it can also hide a condition or a negative across an aside. Include
+// the intervening words through that clause, within the same short window.
+// These cues call attention to context. They never change the wording match.
+const qualifier = /^(?:no|not|never|neither|nor|cannot|without|unless|except|if|only|until|provided|pending)$|n't$/u;
 function beyond({source, first, last}) {
   const {words, text} = source;
-  const stops = at => { const gap = text.slice(words[at].end, words[at + 1].start); return gap.includes(",") || remarkEnd(gap); };
-  let from = first, to = last;
-  while (from > 0 && first - from < edgeWords && !stops(from - 1)) from--;
-  while (to + 1 < words.length && to - last < edgeWords && !stops(to)) to++;
-  const side = (low, high, more) => ({text:text.slice(words[low].start, words[high].end), ...(more ? {more:true} : {})});
-  const before = from < first ? {before:side(from, first - 1, first - from === edgeWords && from > 0 && !stops(from - 1))} : {};
-  const after = to > last ? {after:side(last + 1, to, to - last === edgeWords && to + 1 < words.length && !stops(to))} : {};
-  return from < first || to > last ? {beyond:{...before, ...after}} : {};
+  function side(edge, step) {
+    let end = edge, include = true, more = false;
+    for (let distance = 1; distance <= edgeWords + 1; distance++) {
+      const at = edge + distance * step;
+      if (!words[at]) break;
+      const left = Math.min(at, at - step);
+      const gap = text.slice(words[left].end, words[left + 1].start);
+      if (remarkEnd(gap)) break;
+      if (gap.includes(",")) include = false;
+      if (distance > edgeWords) {
+        more = include;
+        break;
+      }
+      if (qualifier.test(words[at].key)) include = true;
+      if (include) end = at;
+    }
+    if (end === edge) return;
+    const low = Math.min(edge + step, end), high = Math.max(edge + step, end);
+    return {text:text.slice(words[low].start, words[high].end), ...(more ? {more:true} : {})};
+  }
+  const before = side(first, -1), after = side(last, 1);
+  return before || after ? {beyond:{...(before && {before}), ...(after && {after})}} : {};
 }
 
 const signature = place => JSON.stringify(place.changes.map(change =>
@@ -328,7 +342,7 @@ const signature = place => JSON.stringify(place.changes.map(change =>
 
 // One finding for each quotation, in draft order:
 // "same words" and "compare wording" name the record and its passage, and
-// carry `beyond` when the record's clause has words outside the passage.
+// use `beyond` to show nearby words worth checking in that remark.
 // "ambiguous" means the nearest passages disagree with each other.
 // "not located" and "no comparison" say nothing about accuracy.
 // "not compared" means the draft and records were too long to finish, or the

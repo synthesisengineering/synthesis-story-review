@@ -56,6 +56,10 @@ Under Start with the reporting, open Take questions offline. Select the contacts
 
 The notebook sends nothing to WordPress or the reviewer. Tick the parts you want to copy, print or save. Read the preview and use Save text before closing. The original HTML file keeps the questions you downloaded. Store the file, text and clipboard copies according to your newsroom’s rules.
 
+= Can I check a quotation against my interview notes? =
+
+Attach your notes and review a nonfiction post. Under **Quotation wording**, compare the words in double quotation marks with the closest passage in your notes. Check what comes before and after. A missing “if” can turn a possibility into a promise. Your browser makes the comparison without another request to the reviewer. Read the full record to confirm who said it and what they meant.
+
 = Which reporting will the reviewer see? =
 Give each record a name and paste the passage you want checked. For example, use one record for a gate log and another for a board notice. Choose Add another record for each source. The list above Run review shows which records will go with your post. Select a name to check or correct its passage.
 
@@ -100,6 +104,7 @@ The plugin shares its editorial rubric, source checks and review interface with 
 
 = 0.4.0 =
 * Take selected reporting questions offline. Write down what you learned and choose which notes to share without changing your post.
+* Check quoted words alongside the original passage and spot conditions the quote leaves out.
 
 = 0.3.7 =
 * Copy one interview question or choose questions to share with an editor. Review the exact text before copying.

@@ -968,7 +968,7 @@ test("the quotation note says when several passages fit and when a quotation was
       ".”\n\nThe warden said, “Open the footbridge on Friday at noon.”\n\nThe clerk said, “Bring a card and a pencil to the desk.");
   await page.getByLabel("Name of the record",{exact:true}).fill("Gate log");
   await page.getByLabel("Passage from the record",{exact:true}).fill(source.text.split(/\n\s*\n/u)[0] +
-    "\n\nMANAGER: We stay open until eight, and nobody minds.\nLIBRARIAN: We stay open until eight, and nobody minds.\nWARDEN: Do not open the footbridge on Friday at noon if the river is high.\nCLERK: Bring a card and a pencil to the desk.");
+    "\n\nMANAGER: We stay open until eight, and nobody minds.\nLIBRARIAN: We stay open until eight, and nobody minds.\nWARDEN: Do not, under any condition, open the footbridge on Friday at noon, if the river is high.\nCLERK: Bring a card and a pencil to the desk.");
   await page.getByRole("button",{name:"Review my draft",exact:true}).click();
   const note = page.getByRole("region",{name:"Quotation wording"});
   await note.waitFor();
@@ -981,9 +981,9 @@ test("the quotation note says when several passages fit and when a quotation was
   assert.equal(await repeated.getByText("2 passages in your records are equally close to this quotation. The first is shown. Find the others in your records and check who was speaking each time.").count(),1);
   assert.equal(await repeated.getByText("No closing mark").count(),0);
   assert.equal(await unclosed.getByText("No closing mark was found for this quotation, so it was read to the end of the line. A quotation that carries on into a new paragraph is written that way on purpose.").count(),1);
-  // The same words, with a "Do not" before them and a condition after them in the record.
+  // A comma on either side of the match must not hide a negative or a condition.
   assert.equal(await partial.locator("strong").first().textContent(),"Same words in “Gate log”");
-  assert.equal(await partial.getByText("The record’s sentence has more words than this passage: before it, “Do not” and after it, “if the river is high”. Check that the quotation still means what was said.").count(),1);
+  assert.equal(await partial.getByText("The record’s sentence has more words than this passage: before it, “Do not, under any condition” and after it, “if the river is high”. Check that the quotation still means what was said.").count(),1);
   assert.equal(await note.getByText("The record’s sentence has more words").count(),1);
   assert.equal(await unclosed.getByText("equally close").count(),0);
 });

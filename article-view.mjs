@@ -5,6 +5,8 @@ import {materialPanel} from "./material-view.mjs";
 import { DraftDecisions, pointScorecard } from "./article-edits.mjs";
 import {changedWords, levelComparison} from "./comparison-core.mjs";
 import {notebookDocument} from "./reporting-notebook.mjs";
+import {quotationWordingPanel} from "./quotation-wording-view.mjs";
+import {reportingRecords} from "./reporting-sources.mjs";
 
 function el(tag, text, name) {
   const node=document.createElement(tag);
@@ -1173,7 +1175,7 @@ function editorDesk(reading, textarea, workflow, showAxis, previous, revision, s
 }
 
 export function showArticle(container, reading, textarea, onEdit, options = {}) {
-  const {expandStructure = false, previous} = options;
+  const {expandStructure = false, previous, submittedInput} = options;
   container.replaceChildren();
   container.classList.remove("has-editor-desk");
   const workflow = editingWorkflow(reading, textarea, onEdit, options, refreshReading);
@@ -1320,4 +1322,14 @@ export function showArticle(container, reading, textarea, onEdit, options = {}) 
     container.append(decisions);
   } else if (reading.findings.length) container.append(title,notes);
   workflow.refresh();
+  // Compare the submitted copy only. A later edit belongs to the next review.
+  if (submittedInput && reading.genre !== "Fiction or satire") {
+    try {
+      const note = quotationWordingPanel(submittedInput.draft, reportingRecords(submittedInput));
+      if (note) container.append(note);
+    } catch (error) {
+      // A failed comparison must leave the completed review available.
+      console.error(error);
+    }
+  }
 }

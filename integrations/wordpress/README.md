@@ -10,7 +10,7 @@ Synthesis Story Review gives you an AI-assisted second read of a draft or publis
 
 ## Installing the plugin
 
-Use the [0.3.7 installation guide](compatibility-0.3.7.md) to find your WordPress and PHP versions, try copying interview questions without an API key and check an upgrade. It covers single sites and two-site networks. Earlier results cover [0.3.6](compatibility-0.3.6.md), [0.3.5](compatibility-0.3.5.md), [0.3.4](compatibility-0.3.4.md) and [0.3.3](compatibility-0.3.3.md).
+Use the [0.4.0 installation guide](compatibility-0.4.0.md) to check your WordPress and PHP versions, try the offline notebook without an API key and check an upgrade. Earlier results cover [0.3.7](compatibility-0.3.7.md), [0.3.6](compatibility-0.3.6.md), [0.3.5](compatibility-0.3.5.md), [0.3.4](compatibility-0.3.4.md) and [0.3.3](compatibility-0.3.3.md).
 
 On WordPress 7.0 or later, choose **Plugins → Add Plugin**, search for [Synthesis Story Review](https://wordpress.org/plugins/synthesis-story-review/), then choose **Install Now** and **Activate**. The plugin starts in practice mode.
 
@@ -37,6 +37,12 @@ The panel shows the installed plugin version and the connection this post can us
 Choose **Whole story** or **Selected block and its contents**. Under **Reading scope**, **Preview the story text** shows the current words, including unsaved changes. Select another block to check a different excerpt.
 
 If the post includes media or tables, **What to check yourself** appears beside the word count. For example, a reviewer can check a library photo caption against the gate log. The reviewer cannot see who appears in the photograph. The panel counts captions and table rows in the text and identifies media, embedded posts and other blocks that need your attention. The first 32 such blocks have separate descriptions. Text in the preview still goes with the story beyond that limit.
+
+## Compare a quotation with your notes
+
+Suppose you quote a librarian saying “We can stay open until eight.” The transcript continues, “if the board approves.” Those few words could change your lead.
+
+Attach the transcript and review the nonfiction post. Below the five ratings, **Quotation wording** shows the draft beside the closest passage in your reporting and flags nearby words that may change its meaning. Read the full record to check the context and speaker. The comparison runs in your browser and leaves the scores alone. If you change the post or a record, run a new review to compare the new wording.
 
 ## Check the reporting before sending
 
