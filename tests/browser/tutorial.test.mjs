@@ -70,9 +70,14 @@ for(const width of [360,1220]) test("An editor makes three independent calls and
   assert.equal(await exercise.locator('[aria-pressed="true"]').count(),1);
   await exercise.locator("[data-restart]").click();
   assert.equal(await exercise.locator('[aria-pressed="true"]').count(),0);
+  const original=await page.locator("#example-draft").innerText();
+  assert.match(original,/Walking across Mill Street/);
   await page.locator("#practice-start").click();
-  assert.match(await page.locator("#practice-draft").inputValue(),/Walking across Mill Street/);
-  await page.locator(".quality-row").first().waitFor();
+  // The draft field exists while the saved review is still loading.
+  const ratings=page.locator("#practice-result .quality-row");
+  await ratings.first().waitFor();
+  assert.equal(await page.locator("#practice-draft").inputValue(),original);
+  assert.equal(await ratings.count(),5);
   await fits(page);
 });
 test("A walkthrough targets the live control and never touches a writer’s material",async t=>{
