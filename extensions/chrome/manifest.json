@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Synthesis Story Review",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Open a public article link or a selected passage in the Synthesis Story Review editor. Preview its text before requesting a writing review.",
   "author": "Rajiv Pant",
   "homepage_url": "https://storyreview.synthesiswork.org/",

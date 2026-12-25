@@ -6,6 +6,45 @@ import {chromium, devices, webkit} from "playwright-core";
 
 const root = new URL("../../", import.meta.url);
 
+test("the toolbar identifies its destination and fits the expanded keyboard controls in both themes", async t => {
+  const engine = process.env.STORY_REVIEW_TEST_BROWSER === "webkit" ? webkit : chromium;
+  const browser = await engine.launch();
+  t.after(() => browser.close());
+  const popup = new URL("extensions/chrome/popup.html", root);
+  const page = await browser.newPage({viewport:{width:320, height:600}});
+  const requests = [];
+  await page.route(/^https?:/, route => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  const backgrounds = new Set();
+  for (const colorScheme of ["light", "dark"]) {
+    await page.emulateMedia({colorScheme});
+    await page.goto(popup.href);
+    assert.equal(await page.locator(".info code").textContent(), "storyreview.synthesiswork.org");
+    assert.match(await page.locator(".info").innerText(), /Review this excerpt/);
+    await page.locator("summary").press("Enter");
+    const passage = page.getByRole("textbox", {name:"Passage to open in the editor"});
+    assert.ok(await passage.isVisible());
+    await page.keyboard.press("Tab");
+    assert.ok(await passage.evaluate(field => field === document.activeElement && field.matches(":focus-visible")));
+    const sizes = await page.getByRole("button").evaluateAll(
+      buttons => buttons.map(button => button.getBoundingClientRect().height));
+    assert.ok(sizes.length === 3 && sizes.every(size => size >= 44), JSON.stringify(sizes));
+    const view = await page.evaluate(() => ({
+      background:getComputedStyle(document.body).backgroundColor,
+      focus:getComputedStyle(document.activeElement).outlineStyle,
+      width:document.documentElement.scrollWidth,
+      height:document.documentElement.scrollHeight
+    }));
+    backgrounds.add(view.background);
+    assert.notEqual(view.focus, "none");
+    assert.ok(view.width <= 320 && view.height <= 600, JSON.stringify(view));
+  }
+  assert.equal(backgrounds.size, 2);
+  assert.deepEqual(requests, []);
+});
+
 test("the editor and each guide identify the installed plugins without opening a menu", async t => {
   const phone = process.env.STORY_REVIEW_TEST_BROWSER === "webkit";
   const browser = await (phone ? webkit : chromium).launch();
