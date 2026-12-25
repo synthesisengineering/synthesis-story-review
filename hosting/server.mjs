@@ -156,13 +156,13 @@ const server=createServer(async (req,res)=>{
       else if (!["HEAD","GET"].includes(req.method)) response=json({error:"Use GET."},405);
       else if (file === logo?.file) response=new Response(req.method === "HEAD" ? null : logo.bytes,{headers:{"Content-Type":logo.type}});
       else {
-        const mime=file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".json") ? "application/json" : file.endsWith(".js") || file.endsWith(".mjs") ? "text/javascript" : "text/plain";
+        const mime=file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".png") ? "image/png" : file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".json") ? "application/json" : file.endsWith(".js") || file.endsWith(".mjs") ? "text/javascript" : "text/plain";
         let content=req.method==="HEAD"?null:await readFile(new URL("../"+file,import.meta.url));
         if (content && file.endsWith(".html")) content=renderInstallation(content.toString("utf8"), installation, editor);
         if (content && file==="index.html" && auth?.mode==="google") {
           content=content.toString("utf8").replace("</nav>",'<form action="/auth/logout" method="post"><button class="link-button" type="submit">Sign out</button></form></nav>');
         }
-        response=new Response(content,{headers:{"Content-Type":mime+"; charset=utf-8"}});
+        response=new Response(content,{headers:{"Content-Type":mime.startsWith("image/") ? mime : mime+"; charset=utf-8"}});
       }
     }
     await send(res,response);

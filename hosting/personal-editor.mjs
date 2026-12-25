@@ -126,7 +126,7 @@ export async function personalEditor(account, {port=0}={}) {
       const file=path==="/"?"index.html":path.slice(1);
       if(!assets.has(file)) return await send(text("Unknown page.",404));
       const ext=file.split(".").at(-1);
-      const type={html:"text/html; charset=utf-8",mjs:"text/javascript",js:"text/javascript",json:"application/json",css:"text/css"}[ext]??"text/plain";
+      const type={html:"text/html; charset=utf-8",mjs:"text/javascript",js:"text/javascript",json:"application/json",css:"text/css",svg:"image/svg+xml",png:"image/png"}[ext]??"text/plain";
       let body=req.method==="HEAD"?null:await readFile(new URL(file,root));
       if (body && ext==="html") body=renderInstallation(body.toString("utf8"),null,editor);
       return await send(new Response(body,{headers:{"Content-Type":type}}));

@@ -97,3 +97,42 @@ test("the product name and former name read as two lines on every site header", 
     }
   }
 });
+
+test("custom publisher headers never load the public product mark", async t => {
+  const phone = process.env.STORY_REVIEW_TEST_BROWSER === "webkit";
+  const browser = await (phone ? webkit : chromium).launch();
+  t.after(() => browser.close());
+  const template = await readFile(new URL("index.html", root), "utf8");
+  const publisher = {name: "Example Press", operator: "Newsroom"};
+  const cases = [null, publisher, {...publisher, logo: {file: "publisher.png"}}];
+  for (const installation of cases) {
+    // The standalone public page exercises the CSS fallback. Pages embeds its own symbol.
+    const page = await browser.newPage({
+      ...(phone ? devices["iPhone 13"] : {viewport: {width: 1280, height: 850}}),
+      javaScriptEnabled: false,
+    });
+    const requests = [];
+    await page.route("**/*", async route => {
+      const file = new URL(route.request().url()).pathname.slice(1);
+      requests.push(file);
+      if (file === "index.html") {
+        return route.fulfill({contentType: "text/html", body: renderInstallation(template, installation)});
+      }
+      if (["style.css", "learn.css", "story-review.svg"].includes(file)) {
+        return route.fulfill({contentType: file.endsWith(".svg") ? "image/svg+xml" : "text/css", body: await readFile(new URL(file, root))});
+      }
+      if (file === "publisher.png") {
+        return route.fulfill({contentType: "image/png", body: await readFile(new URL("story-review-touch.png", root))});
+      }
+      return route.abort();
+    });
+    await page.goto("https://example.test/index.html");
+    const brand = page.locator(".sitebar .brand");
+    const fallback = await brand.evaluate(el => getComputedStyle(el, "::before").backgroundImage);
+    assert.equal(requests.includes("story-review.svg"), !installation);
+    assert.equal(fallback.includes("story-review.svg"), !installation);
+    assert.equal(requests.includes("publisher.png"), !!installation?.logo);
+    assert.equal(await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').count(), installation ? 0 : 2);
+    await page.close();
+  }
+});
