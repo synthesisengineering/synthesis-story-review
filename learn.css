@@ -438,7 +438,7 @@
   --text-muted: #4e5f59;
   --border: #c5d1ca;
 }
-.draft-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; justify-content: space-between; margin: 0 0 .65rem; }
+.draft-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; justify-content: space-between; margin: 0 0 .65rem; }
 .draft-heading h2, .draft-heading label, .draft-heading .review-availability { margin: 0; }
 .draft-heading h2 { font: 650 1.15rem/1.35 var(--font-sans); }
 .draft-heading .review-availability { font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--accent); }
@@ -569,7 +569,8 @@
 .task-index details[open] { padding-bottom:1rem; }
 .task-index summary { color:#1b503d; font:650 1.06rem/1.4 var(--font-sans); padding:.95rem 0 .75rem; cursor:pointer; }
 .task-index details[open] summary { padding-bottom:.3rem; }
-#tour-start { margin:0 0 .65rem; padding:.36rem 0; }
+#tour-start { margin:0; min-height:44px; }
+@media (min-width:38rem) { #tour-start { margin-inline-end:auto; } }
 #tour-box { background:#eff5ed; color:#173e2e; border:1px solid #779581; padding:1rem; margin: .8rem 0 1rem; border-radius:.4rem; font:1rem/1.45 var(--font-sans); }
 #tour-box h3 { font: 600 1.28rem/1.2 var(--font-serif); margin:.3rem 0; }
 #tour-help { margin:.45rem 0; }
