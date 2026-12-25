@@ -14,7 +14,7 @@ Choose **Preview this article** in the toolbar or **Preview this article in Synt
 
 If the publisher blocks access, paste text you have permission to share. If you pasted a whole story through the toolbar, check the text and choose **I’ve checked the whole article**. The review button changes to **Review my draft**. Leave a partial passage marked as an excerpt.
 
-The extension puts your selection in the public editor tab and keeps it out of the address bar and extension storage. Choosing either review button sends the text and attached reporting to the reviewer shown there. [How the editor handles a draft](https://storyreview.synthesiswork.org/#draft-privacy)
+The extension puts your selection in the public editor tab and keeps it out of the address bar and extension storage. Choosing either review button sends the text and attached reporting to the reviewer shown there. Read the [extension privacy policy](PRIVACY.md) and [how the editor handles a draft](https://storyreview.synthesiswork.org/#draft-privacy).
 
 ## Local install (developer mode) for testing
 

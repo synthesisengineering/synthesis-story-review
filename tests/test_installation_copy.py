@@ -89,6 +89,28 @@ class InstallationCopyTests(unittest.TestCase):
         self.assertIn(origin + "/", (ROOT / "scripts/build_distribution.py").read_text())
         self.assertIn('TITLE = "Synthesis Story Review"', (ROOT / "scripts/cut_release.py").read_text())
 
+    def test_extension_store_description_fits_and_names_the_destination(self):
+        manifest = json.loads((ROOT / "extensions/chrome/manifest.json").read_text())
+        description = manifest["description"]
+        # The store enforces a limit that a local unpacked install may accept.
+        self.assertLessEqual(len(description), 132)
+        self.assertIn(manifest["name"], description)
+        self.assertNotRegex(description, r"[<>\r\n]")
+
+    def test_extension_policy_covers_access_and_the_separate_review_step(self):
+        folder = ROOT / "extensions/chrome"
+        manifest = json.loads((folder / "manifest.json").read_text())
+        self.assertIn("](PRIVACY.md)", (folder / "README.md").read_text())
+        policy = (folder / "PRIVACY.md").read_text()
+        self.assertEqual(set(manifest["permissions"]), {"activeTab", "scripting", "contextMenus"})
+        for permission in manifest["permissions"]:
+            self.assertIn(f"`{permission}`", policy)
+        for destination in manifest["host_permissions"]:
+            self.assertIn(destination.rstrip("*"), policy)
+        for action in ("Preview article", "Review this excerpt", "Review my draft"):
+            self.assertIn(action, policy)
+        self.assertIn("https://developer.chrome.com/docs/webstore/program-policies/limited-use", policy)
+
     def test_extension_icons_match_the_toolbar_and_popup(self):
         folder = ROOT / "extensions/chrome"
         manifest = json.loads((folder / "manifest.json").read_text())
