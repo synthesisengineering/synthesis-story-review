@@ -11,7 +11,7 @@
   position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%);
   width:2.3rem; height:2.3rem;
 }
-.sitebar .brand:not(:has(.suite-symbol))::before {
+.sitebar .brand:not(:has(.suite-symbol, .installation-brand))::before {
   content:""; background:url("story-review.svg") no-repeat center/contain;
 }
 .sitebar .brand:has(.installation-brand) { padding-inline-start:0; }
