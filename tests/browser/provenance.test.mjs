@@ -49,3 +49,54 @@ test("a reporter chooses separate evidence; empty, human and model declarations 
   assert.equal(await page.getByLabel("Exact words to check").inputValue(),"");
   assert.equal(await page.locator("#p-results article").count(),0);
 });
+
+test("a reporter can type during startup without losing or queuing a review click",async t=>{
+  const {visit,modelInputs}=await localFixture(t);
+  const {page,requests}=await visit();
+  const {draft,source}=libraryTrial.input;
+  await page.goto(origin+"/provenance.html");
+
+  // The return link can reveal the HTML while the editor module is still in flight.
+  let resume;
+  const pending=new Promise(resolve=>{resume=resolve;});
+  await page.route("**/app.js",async route=>{await pending;await route.fallback();});
+  const review=page.getByRole("button",{name:"Review my draft",exact:true});
+  const text=page.getByRole("textbox",{name:"Your draft",exact:true});
+  const name=page.getByLabel("Name of the record");
+  const record=page.getByLabel("Passage from the record");
+  try {
+    await Promise.all([
+      page.waitForRequest("**/app.js"),
+      page.getByRole("link",{name:"Return to the writing review"}).click(),
+    ]);
+    await text.fill(draft);
+    await name.fill(source.name);
+    await record.fill(source.text);
+    assert.equal(await review.isDisabled(),true,"Review must wait for its click handler");
+    assert.equal(await page.locator("#local-button").isDisabled(),true);
+    assert.equal(await page.locator("#detailed-button").isDisabled(),true);
+    assert.match(await page.locator("#review-route").innerText(),/keep writing/i);
+    await review.evaluate(button=>button.click());
+  } finally {
+    resume();
+  }
+  await page.waitForLoadState("load");
+  assert.equal(await text.inputValue(),draft);
+  assert.equal(await name.inputValue(),source.name);
+  assert.equal(await record.inputValue(),source.text);
+  assert.equal(await review.isEnabled(),true);
+  assert.equal(await page.locator("#local-button").isEnabled(),true);
+  assert.equal(await page.locator("#detailed-button").isEnabled(),true);
+  assert.doesNotMatch(await page.locator("#review-route").innerText(),/keep writing/i);
+  assert.equal(requests.filter(r=>r.method==="POST").length,0);
+  await review.click();
+  await page.locator(".review-check h4").waitFor();
+  const posts=requests.filter(r=>r.method==="POST");
+  assert.deepEqual(posts.map(r=>r.path),["/api/review"]);
+  const sent=JSON.parse(posts[0].body.toString());
+  assert.equal(sent.draft,draft);
+  assert.equal(sent.source.name,source.name);
+  assert.equal(sent.source.text,source.text);
+  assert.equal(modelInputs.length,1);
+  assert.equal(await page.locator(".component-scores button[data-axis]").count(),5);
+});

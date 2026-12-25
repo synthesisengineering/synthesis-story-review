@@ -3,7 +3,7 @@ import {once} from "node:events";
 import {createInterface} from "node:readline";
 import {spawn} from "node:child_process";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright-core";
+import {chromium,devices,webkit} from "playwright-core";
 import assert from "node:assert/strict";
 import {libraryTrial} from "../../library-reading.mjs";
 
@@ -30,9 +30,11 @@ export async function localFixture(t,env={},preload) {
   const lines=createInterface({input:child.stdout}),{value}=await lines[Symbol.asyncIterator]().next();lines.close();
   const port=/listening on port (\d+)/.exec(value||"")?.[1];assert.ok(port,errors);
   const server="http://127.0.0.1:"+port;
-  const browser=await chromium.launch();t.after(()=>browser.close());
-  async function visit(cookie="",viewport={width:1200,height:850}) {
-    const page=await browser.newPage({viewport});
+  const phone=process.env.STORY_REVIEW_TEST_BROWSER==="webkit";
+  const browser=await (phone?webkit:chromium).launch();t.after(()=>browser.close());
+  async function visit(cookie="",viewport) {
+    const options=phone?devices["iPhone 13"]:{viewport:{width:1200,height:850}};
+    const page=await browser.newPage(viewport?{...options,viewport}:options);
     page.setDefaultTimeout(10000);
     const requests=[];
     // Each response comes from the actual server. Model an HTTPS ingress with a disposable signed login.

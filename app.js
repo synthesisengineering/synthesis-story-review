@@ -620,6 +620,10 @@ function setupAnalyze() {
   el.retryButton.addEventListener("click", () => runAnalysis("writing"));
   el.detailedButton.addEventListener("click", () => runAnalysis("detailed"));
   el.localButton.addEventListener("click", () => runAnalysis("wording"));
+  // HTML can be interactive before this module arrives. Never queue an early submission.
+  el.analyzeButton.disabled = false;
+  el.localButton.disabled = false;
+  el.detailedButton.disabled = Boolean(articleIntake.publisher);
 }
 
 function abandonReview() {
