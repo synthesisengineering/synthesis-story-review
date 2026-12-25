@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tutorial | Synthesis Story Review</title>
-  <meta name="description" content="Try two editorial readings. Follow a claim across a complete reported feature, or use a works notice to check a short guide. Both exercises run in your browser.">
+  <title>Your first story review | Synthesis Story Review</title>
+  <meta name="description" content="Learn Synthesis Story Review on two fictional articles, take a guided editor tour, check a claim and compare editorial decisions with a colleague.">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="learn.css">
   <!-- suite-icons -->
@@ -27,19 +27,76 @@
       <a href="index.html" class="editor-link">Review a draft</a>
     </nav><!-- installation-owner -->
   </header>
-  <main id="main" class="guide-main">
-    <div class="lesson-title">
-      <h1>Try an editorial review</h1>
-      <p class="lead">Synthesis Story Review reads a draft and shows which words help the reader and which could mislead them. Try either example below. The article, source and review are already here, so you can practice editing before you paste your own work.</p>
-      <div class="reading-links tutorial-choices">
-        <a href="article-example.html"><strong>Review a full article</strong><span>A library’s gate count doubles. See why a gate count cannot tell the reporter how many different people visited, then read the closing scene an editor chose to keep.</span></a>
-        <a href="#short-guide"><strong>Check a short guide</strong><span>A footbridge closes for one morning. Verify the hours, the route and the reporter’s advice about when to leave.</span></a>
+  <main id="main" class="guide-main course">
+    <header class="lesson-title course-hero">
+      <div>
+        <p class="lesson-kicker">A hands-on tutorial</p>
+        <h1>Your first story review</h1>
+        <p class="lead">Synthesis Story Review uses AI to give your story a second read. It points to the words a reader might stumble over and checks claims against reporting you supply. You decide what to change, what to keep and whom to call.</p>
+        <p class="lesson-jump"><a class="action" href="#first-read">Try a two-minute edit <span aria-hidden="true">↓</span></a><a href="#desk-card">Working with a colleague?</a></p>
       </div>
-    </div>
-    <h2 id="short-guide">The footbridge guide</h2>
-    <p>A town is closing a footbridge for one morning. Read the reporter’s directions and the fictional town notice below. Could a pedestrian tell which crossing to avoid and how much extra time to allow?</p>
-    <p class="lesson-jump"><a href="#walkthrough">Follow the walkthrough</a><a href="#practice">Jump to the practice review</a></p>
-    <div class="source-pair">
+      <svg class="bridge-art" viewBox="0 0 360 254" aria-hidden="true" focusable="false">
+        <path d="M24 168Q12 55 128 32T317 90Q357 143 305 193T108 218Z" fill="#e6eee5"/>
+        <circle cx="242" cy="62" r="30" fill="#facb75"/>
+        <path d="M62 177Q108 155 165 164L268 205Q226 241 142 226Z" fill="#bdded8"/>
+        <g stroke="#205448" stroke-width="2.6" stroke-linejoin="round" fill="#fbf8ee" stroke-linecap="round">
+          <path d="M51 134V92l28-20 27 20v39M106 117V64l28-14 22 13v57M155 90h41v27M213 110V85h68v31"/>
+          <path d="M64 98h8v8h-8zM84 98h8v8h-8zM118 75h6v9h-6zM136 75h6v9h-6zM118 96h6v9h-6zM136 96h6v9h-6zM224 95h42" fill="#e9b96e"/>
+          <path d="M27 166L99 153V173L31 193M260 154L330 170V204L260 171" fill="#e0caa3"/>
+          <path d="M69 132Q182 73 284 134V151Q182 96 69 150Z" fill="#387963"/>
+          <path d="M69 127V102Q182 43 284 104V129M85 95V122M104 87V115M124 81V108M147 76V103M170 73V100M194 74V102M218 77V104M241 84V111M264 94V120" fill="none"/>
+          <path d="M81 145V174H96V139M255 139V175H270V144" fill="#edf1e8"/>
+          <path d="M44 157V111M28 121Q10 115 26 92Q20 57 45 63Q69 68 60 95Q77 130 44 128Z" fill="#83af91"/>
+          <path d="M40 93L44 128M44 114L52 103M307 159V111M289 125Q271 117 284 92Q279 64 305 66Q330 68 323 97Q344 132 305 133Z" fill="#649780"/>
+          <path d="M307 98V132M307 116L298 108M115 167h32m17-9h16m18 11h39m-108 19h35m18 13h33m-76 9h13" fill="none"/>
+          <g transform="translate(30 144) rotate(-7)">
+            <path d="M12 9V76M87 14V80" stroke-width="5"/><path d="M0 0H99V44H0Z" fill="#ffedc1"/>
+            <path d="M4 0L22 18M36 0L54 18M68 0L86 18" stroke="#b85e39" stroke-width="8"/>
+            <path d="M18 31H79l-7-7m7 7-7 7" stroke-width="3"/>
+          </g>
+          <path d="M264 176l6 45M306 180l6 36M253 176L312 169 318 195 258 203Z" fill="#f3c574"/>
+          <path d="M274 190L297 185l-8-5m8 5-5 8" fill="none" stroke-width="3"/>
+          <path d="M148 35q6-6 12 1 8-8 15-5M177 18q6-5 11 2 6-7 12-5" fill="none"/>
+        </g>
+      </svg>
+    </header>
+    <nav class="course-index" aria-label="Choose a lesson">
+      <a href="#practice">Practice in the editor</a>
+      <a href="#library">Edit a feature</a>
+      <a href="#own-story">Try your story</a>
+      <a href="#field-guide">Look up a task</a>
+      <a href="#feedback">Give feedback</a>
+    </nav>
+    <details class="lesson-detail film" id="film">
+      <summary>Watch an edit on screen · 64 seconds</summary>
+      <p class="caption">A silent, captioned walkthrough. Pause to try the same steps in the <a href="#practice">saved practice review</a>.</p>
+      <template id="film-player">
+        <video controls playsinline preload="none" width="1280" height="720" aria-label="Walkthrough of an edit to the footbridge story" src="footbridge-tour.mp4">
+          Read the steps below.
+        </video>
+      </template>
+      <noscript><p><a href="footbridge-tour.mp4">Play the 64-second video</a> or read the screen descriptions below.</p></noscript>
+      <details id="film-text">
+        <summary>Read the screen descriptions and captions</summary>
+        <ol>
+          <li><strong>What closes?</strong> <span>Read the short story beside the town notice. A parent could think the street is closed. Only the footbridge is closing.</span></li>
+          <li><strong>See a second read</strong> <span>Choose Start practice review. This opens a saved review of the fictional story, so you can work without sending a draft.</span></li>
+          <li><strong>Find the next call</strong> <span>The review asks where people approaching from either side can join the detour. The notice leaves that out. Ask public works.</span></li>
+          <li><strong>Open Clarity</strong> <span>The reviewer points to “Walking across Mill Street.” Naming the footbridge would tell a parent which crossing to avoid.</span></li>
+          <li><strong>Test the advice</strong> <span>Open Fact check and choose the line about leaving earlier. The notice gives a walking time. Does the reader need advice about when to leave?</span></li>
+          <li><strong>Try your wording</strong> <span>Choose Adapt. Enter “Allow ten extra minutes on foot.” Choose Use my version. You could also keep the advice for a family on a schedule.</span></li>
+          <li><strong>Reread the draft</strong> <span>The last sentence now leaves the departure time to the reader. The opening still needs work. Restart practice review to try another edit.</span></li>
+          <li><strong>Explain your call</strong> <span>In a live review, choose Feedback and say what a reader would lose. Copy the note, check it and share it where you choose.</span></li>
+        </ol>
+      </details>
+      <p><a href="footbridge-tour.mp4" download>Download the silent video</a></p>
+    </details>
+    <section id="first-read" class="first-read" aria-labelledby="first-title">
+      <p class="lesson-kicker">01 &nbsp; / &nbsp; A first read &nbsp; · &nbsp; 2 min</p>
+      <h2 id="first-title">Would you change the opening?</h2>
+      <p>Imagine it’s Tuesday at 8 a.m. A parent is about to walk a child to school. Read the entire four-sentence story and the town notice. Which way would you send them?</p>
+      <p class="caption">A fictional example. The review is already here. Practice in this tab without an account or a request to an AI service.</p>
+      <div id="short-guide" class="source-pair">
       <section class="specimen" aria-labelledby="sample-label">
         <h2 id="sample-label">Reporter’s draft</h2>
         <p class="caption">A fictional walking guide for people who normally use the Mill Street footbridge.</p>
@@ -50,7 +107,37 @@
         <blockquote id="example-record"><p>The Mill Street footbridge will close on Tuesday from 7 a.m. until noon.</p><p>The signed route along Dock Street is step-free. Allow ten extra minutes on foot.</p></blockquote>
       </section>
     </div>
-    <p class="caption">The practice review uses saved ratings and source comparisons. Your choices stay in this tab.</p>
+      <div id="choice-lesson" hidden>
+        <div class="lesson-meter"><span id="step-count"></span><progress aria-label="Decisions considered" value="0" max="3"></progress></div>
+        <h3 id="choice-title" tabindex="-1"></h3>
+        <div id="choice-list" role="group" aria-labelledby="choice-title"></div>
+        <div id="choice-result" role="status" aria-atomic="true"></div>
+        <div class="lesson-tools">
+          <button type="button" class="action" data-next disabled>Next decision</button>
+          <button type="button" class="link-button" data-back hidden>Back</button>
+          <button type="button" class="link-button" data-restart>Start over</button>
+        </div>
+      </div>
+      <div id="quick-lesson">
+        <p>A walker crossing the street at ground level might take a needless detour. Try opening with “The Mill Street footbridge will close Tuesday from 7 a.m. to noon.” Keep “signed” so a parent knows what to look for. Ask public works where walkers can join that route from each end.</p>
+        <p><a href="#walkthrough">Read the annotated walkthrough</a> or <a href="#practice">open the saved review</a>.</p>
+      </div>
+    </section>
+
+    <section id="practice" class="practice-panel" aria-labelledby="practice-title">
+      <p class="lesson-kicker">02 &nbsp; / &nbsp; The working controls &nbsp; · &nbsp; 4 min</p>
+      <h2 id="practice-title" tabindex="-1">Practice on the footbridge guide</h2>
+      <p>Now try the same decisions in a working copy of the original. Select <strong>Clarity</strong> to see the opening, then <strong>Edit in draft</strong> to find it. Before you type, open <strong>Fact check</strong> and select the ten-minute advice. Try <strong>Keep</strong> or <strong>Adapt</strong>.</p>
+      <p class="caption">Typing directly clears this saved reading. Restart practice review to restore the original. <a href="#walkthrough">Read the instructions step by step</a>.</p>
+      <button type="button" class="action" id="practice-start" hidden>Start practice review</button>
+      <p id="practice-fallback">The <a href="#walkthrough">step-by-step footbridge review</a> works without the interactive controls.</p>
+      <div id="practice-workspace" hidden>
+        <label for="practice-draft">Practice draft</label>
+        <textarea id="practice-draft" rows="4"></textarea>
+        <div id="practice-result"></div>
+      </div>
+      <p class="practice-status" role="status" id="practice-status"></p>
+    </section>
 
     <section id="walkthrough" class="guide-section" aria-labelledby="steps">
       <h2 id="steps">Four decisions before you publish</h2>
@@ -58,7 +145,7 @@
       <ol class="lesson-steps">
         <li><div>
           <h3>Paste the article and add a source if you have one</h3>
-          <p>In the editor, paste your article under <strong>Your draft</strong>. If you have a source such as a town’s bridge closure notice, choose <strong>Add a source to check facts</strong> and paste its name and the relevant lines. Choose <strong>Review my draft</strong>. The public site pays for reviews up to its daily limit. Before you submit, the editor names the provider that will receive your draft and any attached source.</p>
+          <p>In the editor, paste your article under <strong data-control="content" data-guide>Your draft</strong>. If you have a source such as a town’s bridge closure notice, choose <strong data-control="reporting-link" data-guide>Add reporting</strong> and paste its name and the relevant lines. Choose <strong data-control="analyze-button" data-guide>Review my draft</strong>. The public site shows how many sponsored reviews are available. Before you submit, the editor names the provider that will receive your draft and any attached source.</p>
         </div></li>
         <li><div>
           <h3>Find the words behind a rating</h3>
@@ -80,19 +167,124 @@
       </ol>
     </section>
 
-    <section id="practice" class="practice-panel" aria-labelledby="practice-title">
-      <h2 id="practice-title" tabindex="-1">Practice on the footbridge guide</h2>
-      <p>A reporter has written directions around a closed footbridge. Open a rating to see the exact words it refers to, compare the directions with the town’s notice, or edit the draft yourself. Your choices apply only to this copy. You can start over as often as you like.</p>
-      <button type="button" class="action" id="practice-start" hidden>Start practice review</button>
-      <p id="practice-fallback">The <a href="#walkthrough">step-by-step footbridge review</a> works without the interactive controls.</p>
-      <div id="practice-workspace" hidden>
-        <label for="practice-draft">Practice draft</label>
-        <textarea id="practice-draft" rows="4"></textarea>
-        <div id="practice-result"></div>
-      </div>
-      <p class="practice-status" role="status" id="practice-status"></p>
+    <section class="guide-section" id="library" aria-labelledby="library-title">
+      <p class="lesson-kicker">03 &nbsp; / &nbsp; A full feature &nbsp; · &nbsp; 8 min</p>
+      <h2 id="library-title">Would you cut the brass key?</h2>
+      <p>The librarian takes a key out of her pocket at six, looks at it and puts it back. She used to lock up at six. Now the branch stays open until eight. What would readers lose if a shorter story dropped that gesture?</p>
+      <blockquote class="course-quote">Longer Thursday hours brought twice as many people to the library.</blockquote>
+      <p>The fictional gate log shows 12 entries in one hour on April 2 and 24 in three hours on April 9. It counts people again if they return. Take a moment to write the strongest sentence you can defend.</p>
+      <details class="lesson-detail"><summary>Compare your line with one editor’s</summary>
+        <p>“The gate logged 12 entries in one hour on April 2 and 24 in three hours on April 9.” The numbers describe entries. The change in hours makes it harder to say why the count rose. We still need a count of different visitors over comparable hours.</p>
+        <p>I’d keep the key. Its second appearance at closing lets the reader feel the extra two hours. I’d ask the man at the scanner what he could do after six that he couldn’t do before. His answer might give the story a better opening.</p>
+      </details>
+      <p>In the <a href="article-example.html" target="_blank" rel="noopener">full library review</a>, read the article, then open the gate log and board notice. In <strong>Your editing plan</strong>, try <strong>Keep</strong> on the closing scene and <strong>Use</strong> on the suggested change. Choose <strong>Compare the saved readings</strong>. What still needs a call to the board?</p>
+      <details class="lesson-detail"><summary>Check the board’s decision</summary><p>The board paid for a second staff member on six Thursdays. At the end of the trial it will consider funding another evening each week. Ask when it will vote and what information it will use. A corrected gate count cannot answer either question.</p></details>
     </section>
 
+    <section class="guide-section" id="own-story" data-teaches="content article-genre writer-question source-name source-text reporting-link remove-origin add-reporting-record reader-assignment analyze-button tour-start tour-next tour-back tour-close" aria-labelledby="own-title">
+      <p class="lesson-kicker">04 &nbsp; / &nbsp; Your own story</p>
+      <h2 id="own-title">Bring a story you know well</h2>
+      <p>Before you see a suggestion, mark a line you would fight to keep. Write down your biggest concern for the reader. A second opinion is easier to judge when you have a first one.</p>
+      <ol class="lesson-steps">
+        <li><div><h3>Choose what to share</h3><p>In <strong data-control="content" data-guide>Your draft</strong>, paste a copy of the story or a public link. With a link, choose <strong>Preview article</strong>. Check the headline, first and last paragraphs, and any tables or captions that matter. If part is missing, paste text you’re allowed to use. A publisher can connect its own edition for authorized staff. <a href="#link-help">What if an edition or a link fails?</a></p></div></li>
+        <li><div><h3>Give the reviewer a job</h3><p>After you add text, try one question such as “What would a parent on the west bank still need to know?” Use <strong data-control="reader-assignment">Audience and publication</strong> to explain who reads the piece. Choose an <strong data-control="article-genre">Article type</strong> if the distinction matters, such as Opinion or Report.</p></div></li>
+        <li><div><h3>Supply the reporting</h3><p>Select <strong data-control="reporting-link" data-guide>Add reporting</strong>. Give the record a name and paste the relevant passage, including dates and qualifications. Keep a transcript separate from a public notice with <strong data-control="add-reporting-record">Add another reporting record</strong>. Without a record, you can still ask about the writing.</p></div></li>
+        <li><div><h3>Check the destination</h3><p>The reviewer is the AI service that will receive the draft, question, audience note and attached material. Read the name by <strong data-control="analyze-button" data-guide>Review my draft</strong>. If the site offers a choice, open <strong data-control="options">Review options</strong>. Send only material suitable for that service. Start the review when you’re ready.</p></div></li>
+        <li><div><h3>Read the passage in context</h3><p>Open a rating, read the quoted passage and its neighbors, then check any suggested wording against your sources. Keep, adapt or try the edit. Read the paragraph aloud. Copy the final changes you want into your working story. A review never publishes it.</p></div></li>
+      </ol>
+      <p class="lesson-jump"><a class="action" href="index.html#tour" target="_blank" rel="noopener" aria-label="Take a guided tour of the editor (opens in a new tab)">Take a guided tour of the editor</a><a href="#field-guide">Look up a task</a></p>
+      <p class="caption">The tour points out the controls without submitting anything. If your editor is already open, return to that tab and choose <strong data-control="tour-start">Show me around</strong>.</p>
+    </section>
+
+    <section class="guide-section" id="desk-card" aria-labelledby="desk-title">
+      <p class="lesson-kicker">Newsroom exercise &nbsp; · &nbsp; 10 min &nbsp; · &nbsp; Solo or in pairs</p>
+      <h2 id="desk-title">Review a story together</h2>
+      <p>Use one published story you both know. Work independently at first. If you’re doing this alone, compare your first notes with the review.</p>
+      <div class="pair-steps">
+        <div><h3>1. Read alone · 2 min</h3><p>What should the reader learn? Write down a first edit and a line you’d defend. Keep your answers to yourself.</p></div>
+        <div><h3>2. Read together · 4 min</h3><p>Look at the same review. Each of you pick the most useful suggestion and one you’d question. Check the exact passage and the reporting.</p></div>
+        <div><h3>3. Compare · 4 min</h3><p>Where did you disagree? Read both versions aloud. Decide which helps your reader and what the reporter should check next.</p></div>
+      </div>
+      <div class="paper-fields">
+        <label>What I’d change, and why<textarea rows="2" maxlength="600" autocomplete="off" data-note="Change"></textarea></label>
+        <label>A line I’d keep, and what the reader would lose<textarea rows="2" maxlength="600" autocomplete="off" data-note="Keep"></textarea></label>
+        <label>What I’d check, and whom I’d ask<textarea rows="2" maxlength="600" autocomplete="off" data-note="Check"></textarea></label>
+        <label>Where the reviewer helped or missed the point<textarea rows="2" maxlength="600" autocomplete="off" data-note="Feedback"></textarea></label>
+      </div>
+      <p class="paper-reminder">Compare the two versions aloud. Which one would you publish? Describe one specific decision when you give feedback.</p>
+      <p class="caption desk-instructions">The worksheet sends nothing. Keep a copy before you close the tab. For feedback, a description of the decision is enough.</p>
+      <div id="desk-tools" class="lesson-tools" hidden>
+        <button class="action" id="download-card" type="button">Download my notes</button>
+        <button class="link-button" id="print-card" type="button">Print worksheet</button>
+        <button class="link-button" id="clear-card" type="button">Clear notes</button>
+        <button class="link-button" id="undo-clear" type="button" hidden>Undo clear</button>
+      </div>
+      <p id="card-status" role="status"></p>
+      <p class="paper-links">Synthesis Story Review · <a href="#field-guide">Task guide</a> · <a href="#feedback">Give feedback</a></p>
+    </section>
+
+    <section class="guide-section" id="new-case" aria-labelledby="new-title">
+      <p class="lesson-kicker">Test your judgment &nbsp; · &nbsp; A fresh case</p>
+      <h2 id="new-title">Can we put this in the headline?</h2>
+      <p>You’re editing a fictional schools story. The reviewer likes this headline for its specificity. What would you tell the reporter?</p>
+      <div class="source-pair">
+        <div class="specimen"><h3>Proposed headline</h3><blockquote>Every student gets a free bus ride starting Monday</blockquote></div>
+        <div class="specimen record"><h3>Board minutes</h3><blockquote>Members voted to offer free rides to students at the two middle schools for six weeks. The transit office will announce a start date.</blockquote></div>
+      </div>
+      <details class="lesson-detail"><summary>Compare your call</summary><p>I’d hold “Monday” and narrow “every student.” Try “Free bus rides approved for two middle schools in six-week trial.” Ask the transit office for the start date and whether students need passes. A precise day is useful only if someone can confirm it.</p><p>Now change the evidence. If the office confirms Monday, which words could you restore? You can restore the date. You still have only two schools.</p></details>
+    </section>
+
+    <section class="guide-section" id="field-guide" aria-labelledby="guide-title">
+      <p class="lesson-kicker">At your desk</p>
+      <h2 id="guide-title">What are you trying to do?</h2>
+      <div class="task-index">
+        <details id="ratings"><summary>Understand the five ratings and the score</summary>
+          <p><strong>Reader value</strong> asks what someone can do or understand after reading. <strong>Contribution</strong> asks what this story adds. <strong>Specificity</strong> looks for telling details. <strong>Clarity</strong> asks where a reader might get lost. <strong>Engaging writing</strong> asks what holds attention.</p>
+          <p>Open each rating for a passage and a reason. The labels form a five-step scale. When all five point scores are available, their equal average gives the story score. For example, 80, 75, 90, 65 and 90 average to 80. A missing rating leaves a gap. A five-point move alone can’t tell you whether a revision helped. Compare the words and the evidence.</p>
+          <a href="quality-profile.html#dimensions">See the chart and criteria</a>
+        </details>
+        <details id="records"><summary>Check a claim, a quotation or an attribution</summary>
+          <p>Open <strong>Fact check</strong>. Match the name, place, date, unit and scope to the right record. If the hours match, check the route separately. A gap calls for more reporting. A comparison covers only the supplied material.</p>
+          <p>For a quote, find the exact words and the speaker in the transcript. Read the sentence on either side for a qualification. A schedule can tell you when the doors close. It can’t establish who asked to stay open later.</p>
+          <a href="faq.html#quotation-wording">How quotation checks work</a>
+        </details>
+        <details id="notebook"><summary>Take questions into an interview</summary>
+          <p>When a review suggests reporting questions, open <strong>Take questions offline</strong>, select the ones you want and choose <strong>Download notebook</strong>. Open that file in a browser. Record what you learned and what that changes in the story. Select only the items you want to share, read the preview, then copy the selection. Keep the notes you need before closing. Opening the original file again starts with the original questions.</p>
+        </details>
+        <details id="compare-drafts" data-teaches="compare-reviewed compare:compare-text compare:try-library compare:recorded"><summary>Compare two drafts fairly</summary>
+          <p>Keep an original. Make one change, then choose <strong data-control="compare:compare-text">Compare passages</strong> in the comparison tool to locate it. Read the whole paragraph in both versions. Did you lose a qualification, a voice or a useful detail? For comparable reviews, use the same reviewer, question, audience and reporting. Record anything you change.</p>
+          <a href="compare.html#library" target="_blank" rel="noopener">Try the library revision</a>
+        </details>
+        <details id="link-help" data-teaches="retry-import edit-import-link paste-import-article paste-import-passage import-complete retry-review check-allowance publisher-use-site publisher-refresh publisher-new-draft publisher-cancel publisher-clear publisher-candidate-text publisher-accept publisher-keep"><summary>Recover a missing story or an unavailable review</summary>
+          <p>A sign-in screen, partial page or network failure may leave the preview short. Check the ending. Paste an authorized copy or review a clearly identified passage. If a review fails, keep your work before retrying. If the site’s allowance runs out, the two saved reviews still work.</p>
+          <p>If a publisher edition is available, check what it permits. You may need to choose the installation’s reviewer. Before refreshing an edition, save your edits. Compare the incoming article with your working copy and decide which to keep. Starting another draft can clear your notes.</p>
+          <a href="faq.html#link-preview-help">Troubleshoot a link</a> · <a href="faq.html#whole-article">Review a long story</a>
+        </details>
+        <details id="methods" data-teaches="options allowance-own-key tier=hosted tier=byok tier=chat local-button change-reviewer installation-reviewer chat-app chat-prompt copy-chat-prompt chat-return import-chat chatgpt-check chatgpt-disconnect chatgpt-model chatgpt-reload-models provider model api-key toggle-key-visibility remember-key clear-key"><summary>Choose where the review happens</summary>
+          <p>Open <strong data-control="options">Review options</strong>. If your site has several reviewers, choose one there and check the name beside <strong data-control="analyze-button" data-guide>Review my draft</strong>. Compare the same draft and reporting if you try another reviewer. Each submission is a separate review.</p>
+          <p>Want a quick check without sending a draft? Where offered, <strong data-control="local-button">Check wording on this device</strong> looks at the language locally. A full review needs a reviewer. A site can pay for it, or you can choose your own account where available. If you enter your own provider key, check the provider and model first. Leave the key off a shared computer.</p>
+          <p>If you prefer your own chat, choose that option, select the service and read the request. Choose <strong data-control="copy-chat-prompt">Copy review request</strong>, paste it into the chat and bring the reply back to <strong data-control="import-chat">Show this review</strong>. If your editor offers a direct connection, check the account and model before you submit. Disconnect when you finish on a shared device.</p>
+        </details>
+        <details id="save-review" data-teaches="record-miss download-record copy-result download-result detailed-button mode=artifact mode=full-response"><summary>Save what you learned</summary>
+          <p>When a <strong>Review record</strong> appears, note anything the reviewer missed, then choose <strong data-control="download-record">Download editorial record</strong>. Inspect the file before sharing it. If you want to discuss one passage, use the <a href="#feedback">feedback steps</a> instead.</p>
+          <p>With your own provider key, <strong data-control="detailed-button">Run detailed analysis</strong> offers a longer report. Choose whether you want to examine the writing alone or a full chat response. You can copy the report as Markdown or download it. Save your working draft separately.</p>
+        </details>
+        <details id="limits"><summary>Know what the review can establish</summary>
+          <p>An AI reviewer can miss a contradiction or favor a smoother but less accurate sentence. Check every consequential change. Writing ratings cannot identify the author or prove how a story was written. To ask about the writing process, start with the writer and the draft history.</p>
+          <a href="provenance.html">Examine the history of a draft</a>
+        </details>
+      </div>
+    </section>
+
+    <section class="guide-section" id="feedback" aria-labelledby="feedback-title">
+      <p class="lesson-kicker">Help improve the next review</p>
+      <h2 id="feedback-title">Show where you’d make a different call</h2>
+      <p>On a live review, look for <strong>Feedback</strong> beside a finding or <strong>Give feedback on this reading</strong> below the result. Describe the suggestion, what you’d do and the difference for a reader. Check the preview, then choose <strong>Copy feedback</strong>. Paste it where you plan to send it. Copying alone sends nothing. If those controls are absent, write the same three details in a note.</p>
+      <blockquote class="course-quote">The review suggested cutting “signed.” I’d keep it. A walker who reaches Dock Street needs to know what to look for.</blockquote>
+      <p class="caption">An invented example of feedback. To discuss a specific passage with your editor, use <strong>Copy finding</strong>, adjust the excerpt, add a comment and choose <strong>Copy note</strong>.</p>
+      <p>Reply privately to the person who invited you, or <a href="https://github.com/synthesisengineering/synthesis-story-review/issues/new?template=editorial-feedback.md" target="_blank" rel="noopener noreferrer">report a reading publicly on GitHub</a> using a public or invented example. Leave private text and reporting out of a public post.</p>
+      <p class="lesson-jump"><a href="#first-read">Back to the first edit</a><a href="#desk-card">Open the worksheet</a></p>
+    </section>
     <div class="guide-section lesson-end">
       <div><h2>Try a different reporting question</h2><p>A library schedule can verify a closing time. If a library steward calls for later hours, interview notes can establish who expressed that opinion. <a href="faq.html#fact-check">See how to check the closing time and the attribution separately</a>.</p></div>
       <a class="action" href="index.html">Review your own draft</a>

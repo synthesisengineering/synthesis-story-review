@@ -64,6 +64,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright-core install --with-deps --only-shell chromium
           npm test
+      - name: Verify the packaged tutorial, offline workshop and film
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python3 -B scripts/check_tutorial.py
       - name: Open the packaged self-hosted editor in Chromium
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
@@ -86,6 +89,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx --no-install playwright-core install webkit
           node --test header.test.mjs startup.test.mjs
+          python3 -B ../../scripts/check_tutorial.py --browser webkit
           node --test --test-name-pattern='a phone tap|file the full library story|first editor screen|words came through from an embedded post|the library practice|the installed WordPress editor compares|keyboard routes to editing choices|keyboard users reach' guide.test.mjs wordpress.test.mjs
       - run: python3 -m compileall -q cli scripts
 

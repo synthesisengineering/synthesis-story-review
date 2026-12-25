@@ -27,6 +27,12 @@ class PagesPublishTests(unittest.TestCase):
             "import sys\nfrom pathlib import Path\n"
             "(Path(sys.argv[1]) / 'functions').mkdir(parents=True)\n"
         )
+        (scripts / "check_tutorial.py").write_text(
+            "import os, sys\n"
+            "with open(os.environ['CALLS'], 'a') as output:\n"
+            "    print('tutorial', sys.argv[1], sep='\\n', file=output)\n"
+            "sys.exit(int(os.environ.get('TEST_TUTORIAL_FAILURE','0')))\n"
+        )
         local_bin = self.root / "workers/email-in/node_modules/.bin"
         self.compiler = local_bin / "wrangler"
         local_bin.mkdir(parents=True)
@@ -92,8 +98,18 @@ class PagesPublishTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         args = self.calls.read_text().splitlines()
         self.assertEqual(args[:5], ["pages", "functions", "build", "functions", "--outdir"])
-        self.assertEqual(args[6:],
+        self.assertEqual(args[6], "tutorial")
+        self.assertEqual(Path(args[7]), Path(args[5]).parent / "public")
+        self.assertEqual(args[8:],
                          ["pages", "deploy", "public", "--project-name=slopcheck", "--branch=main"])
+
+    def test_tutorial_failure_stops_before_upload(self):
+        self.env["TEST_TUTORIAL_FAILURE"] = "23"
+        result = self.invoke(self.publish)
+        self.assertEqual(result.returncode, 23, result.stderr)
+        args = self.calls.read_text().splitlines()
+        self.assertIn("tutorial", args)
+        self.assertNotIn("deploy", args)
 
     def test_unrecognized_argument_stops_before_publication(self):
         result = self.invoke(self.publish, "--check")

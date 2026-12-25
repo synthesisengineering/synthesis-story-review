@@ -29,7 +29,12 @@ test("the image serves every editor asset and keeps private files private", asyn
     if (response.ok && /\.m?js$/.test(file)) assert.match(response.headers.get("content-type"), /^text\/javascript/, file);
   }
   assert.deepEqual(failures, []);
-  for (const file of ["hosting/server.mjs", "_headers", "saved-view.html", "saved-reviews.mjs"]) {
+  const video = new URL("footbridge-tour.mp4",url);
+  const probe = await fetch(video,{headers:{Range:"bytes=4-7"}});
+  assert.equal(probe.status,206);
+  assert.equal(probe.headers.get("content-type"),"video/mp4");
+  assert.equal(await probe.text(),"ftyp");
+  for (const file of ["hosting/server.mjs","hosting/tutorial-video.mjs", "_headers", "saved-view.html", "saved-reviews.mjs"]) {
     assert.equal((await fetch(new URL(file, url))).status, 404, file);
   }
 });

@@ -57,9 +57,10 @@
       </svg>
     </div>
 
-    <section class="draft-panel" aria-labelledby="analyze-heading">
+    <section class="draft-panel" id="tour" aria-labelledby="analyze-heading">
       <div class="draft-heading">
         <h2 id="analyze-heading"><label for="content">Your draft</label></h2>
+        <button id="tour-start" class="link-button" type="button" aria-controls="tour-box" aria-expanded="false" hidden>Show me around</button>
         <div class="review-availability" id="review-availability">
           <p id="allowance-summary" role="status" tabindex="-1">Checking today’s review availability…</p>
           <div id="allowance-options" hidden>
@@ -71,6 +72,16 @@
           </div>
         </div>
       </div>
+      <aside id="tour-box" role="region" tabindex="-1" aria-labelledby="tour-count tour-title" aria-describedby="tour-help" hidden>
+        <span id="tour-count"></span>
+        <h3 id="tour-title"></h3>
+        <p id="tour-help"></p>
+        <div class="lesson-tools">
+          <button type="button" class="action" id="tour-next">Next</button>
+          <button type="button" class="link-button" id="tour-back">Back</button>
+          <button type="button" class="link-button" id="tour-close">Close tour</button>
+        </div>
+      </aside>
       <section id="link-recovery" class="import-preview link-recovery" aria-labelledby="link-recovery-title" hidden>
         <h3 id="link-recovery-title" tabindex="-1"></h3>
         <p id="link-recovery-detail"></p>
