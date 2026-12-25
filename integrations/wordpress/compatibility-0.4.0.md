@@ -2,13 +2,17 @@
 
 Synthesis Story Review gives you a second read in the WordPress block editor. In **0.4.0** you can take a question offline, record what you learned and choose which parts to share with an editor. Your post stays in WordPress.
 
-[Read the fictional library story](https://storyreview.synthesiswork.org/article-example.html) if you want to try the editorial exercise before installing anything. A gate counted 12 entries in one hour and 24 in three hours. One reader might cross twice. Would you say twice as many people came?
+[Try the notebook in the WordPress preview](https://wordpress.org/plugins/synthesis-story-review/?preview=1) or [read the same story in the web editor](https://storyreview.synthesiswork.org/article-example.html). Both use a saved review. You can try either without installing anything or entering an API key.
+
+In the fictional story, a library gate counted 12 entries in one hour and 24 in three hours. One reader might cross twice. Would you say twice as many people came?
 
 ## Check your installation
 
 Version 0.4.0 requires WordPress 7.0 or later and PHP 7.4 or later. In the WordPress dashboard, look under **Tools → Site Health → Info**. Expand **WordPress** for the site version and **Server** for the PHP version.
 
-Check the version on the [WordPress plugin page](https://wordpress.org/plugins/synthesis-story-review/). If it offers 0.4.0, choose **Plugins → Add Plugin**, search for **Synthesis Story Review** and select **Install Now** and **Activate**. To test a build from this repository, follow the [source installation steps](README.md#installing-the-plugin) on a test site. If your site still runs 0.3.7, the [earlier guide](compatibility-0.3.7.md) explains how to copy a question.
+In the dashboard, choose **Plugins → Add Plugin**, search for [Synthesis Story Review](https://wordpress.org/plugins/synthesis-story-review/) and select **Install Now** and **Activate**. If you already have the plugin, check its version under **Plugins → Installed Plugins**. Test an upgrade on a copy of your site first.
+
+The [earlier guide](compatibility-0.3.7.md) covers copying a question in 0.3.7. Developers can also [build the plugin from source](README.md#installing-the-plugin).
 
 ## Try the notebook without an API key
 
@@ -27,14 +31,16 @@ Open **Tools → Story Review** and check the version in the panel. The practice
 
 ## Which installations passed?
 
-These results cover the [source build of 0.4.0](https://github.com/synthesisengineering/synthesis-story-review/commit/720ad4551edc87774952adc0810a1dc04e71e0cb). Each test used a separate single site with WordPress Studio and SQLite.
+All 34 files in the [WordPress.org download of 0.4.0](https://downloads.wordpress.org/plugin/synthesis-story-review.0.4.0.zip) matched the plugin built from the [release source](https://github.com/synthesisengineering/synthesis-story-review/commit/c31e02093c5018c90ae6f85032a7f3d221f321c7). Each test used that download on a separate single site with WordPress Studio and SQLite.
 
 | WordPress | PHP | Fresh activation | Upgrade from 0.3.7 |
 | --- | --- | --- | --- |
 | 7.2 | 8.3.37 | Passed | Passed |
 | 7.2 | 8.4.28 | Passed | Passed |
 
-Both upgrades kept the connection settings and all nine paragraphs of the 553-word draft. All four installations matched the standalone reviewer on 12 request examples each. The checks used fictional reporting and simulated responses. They cover the source package only. A directory download and a Multisite installation need their own checks.
+Both upgrades kept the connection settings and all nine paragraphs of the 553-word draft. Each of the four installations built the same 12 review requests as the standalone editor. The tests used fictional reporting and no model credits.
+
+These results cover single sites. If you use WordPress Multisite, test the upgrade on a copy of your network and check each publication’s connection and daily allowance separately.
 
 ## Before using a real draft
 
