@@ -1,3 +1,4 @@
+import { startLessons } from "./guided-lessons.mjs";
 import { readArticle } from "./article-review.mjs";
 import { showArticle } from "./article-view.mjs";
 import { paragraphs } from "./writer-review.mjs";
@@ -104,3 +105,5 @@ if (isStory) {
   start.hidden = false;
   document.getElementById("practice-fallback").hidden = true;
 }
+
+if (!isStory) startLessons();

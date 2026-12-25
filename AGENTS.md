@@ -28,6 +28,12 @@ node --test tests/article-input.test.mjs tests/service-contract.test.mjs tests/b
 
 Run the Chromium suite from `tests/browser` after `npm ci` and `npx --no-install playwright-core install --only-shell chromium`. Run `npm test` there. In `workers/email-in`, use `npm ci`, `npm test` and `npx --no-install wrangler deploy --dry-run --outdir /absolute/path/to/new-bundle` to check the mail handler’s distributable bundle. The database job uses a temporary PostgreSQL instance to test persistence and concurrent reservations.
 
+## Keep the tutorial current with every feature
+
+Every user-facing change includes its lessons, links, examples, feedback guidance and reader documentation in the same PR. Cover new tasks as well as changes to existing ones. Read [Keeping the tutorial current](learning/maintenance.md) first. Assume the journalist knows how to edit and has never seen this product. Teach the changed decision using the real control and a fictional example. Check what gets sent and what stays local.
+
+Run `python3 -B scripts/check_tutorial.py` after installing the locked browser dependencies and Chromium. Check phone behavior, update the film when its scenes change and verify the staged site before release. Describe the reader impact and the checks in the PR. An internal change with no effect on users needs no artificial edit to a lesson. Keep this work with the feature author.
+
 ## Merge, release and deployment
 
 Changes reach `main` through pull requests. The required `ci` job depends on the operating-system matrix, email Worker and database tests. The check applies to administrators too. Merging source, publishing a CLI package and deploying a site are separate operations.

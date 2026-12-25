@@ -1,3 +1,4 @@
+import { tutorialVideo } from "./tutorial-video.mjs";
 import {createServer} from "node:http";
 import {randomBytes} from "node:crypto";
 import {homedir} from "node:os";
@@ -125,6 +126,7 @@ export async function personalEditor(account, {port=0}={}) {
       if(req.method!=="GET" && req.method!=="HEAD") return await send(text("Unavailable.",405));
       const file=path==="/"?"index.html":path.slice(1);
       if(!assets.has(file)) return await send(text("Unknown page.",404));
+      if(file==="footbridge-tour.mp4") return await send(tutorialVideo(await readFile(new URL(file,root)), req.method, req.headers.range));
       const ext=file.split(".").at(-1);
       const type={html:"text/html; charset=utf-8",mjs:"text/javascript",js:"text/javascript",json:"application/json",css:"text/css",svg:"image/svg+xml",png:"image/png"}[ext]??"text/plain";
       let body=req.method==="HEAD"?null:await readFile(new URL(file,root));

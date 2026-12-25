@@ -2,6 +2,12 @@
 
 Synthesis Story Review (formerly SlopCheck) gives a reporter a second editorial read of a draft or a published story. Paste a draft to see a passage to revise, a detail worth keeping and any claims that need more reporting. Five ratings describe what readers get from the piece, what it adds, how specific it is, how clearly it reads and what holds a reader’s attention. Select a rating to see the passage behind it. A separate fact check compares claims with a record you supply. You can copy one finding with your own comment for an editor. The public editor works without an account or personal API key. [Open the editor](https://storyreview.synthesiswork.org/)
 
+## Learn the editor
+
+[Start the interactive tutorial](https://storyreview.synthesiswork.org/tutorial.html) with three choices about a four-sentence story. The saved exercises and the [captioned walkthrough](https://storyreview.synthesiswork.org/tutorial.html#film) work without a live review. The [editor tour](https://storyreview.synthesiswork.org/#tour) shows where your draft goes before you send it.
+
+For a newsroom session, use the [ten-minute worksheet](https://storyreview.synthesiswork.org/tutorial.html#desk-card) and [facilitator’s guide](learning/README.md). The [task guide](https://storyreview.synthesiswork.org/tutorial.html#field-guide) covers ratings, source checks, comparisons and feedback.
+
 ## See a review before submitting a draft
 
 - **Read a complete feature.** A fictional library story says longer opening hours brought in twice as many people. The gate counted entries, and a returning visitor could count twice. Follow the reporter’s choice about the lead and see why the closing scene works. This saved review runs in the browser. [Read the full article and review](https://storyreview.synthesiswork.org/article-example.html)

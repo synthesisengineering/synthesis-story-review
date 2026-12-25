@@ -1,3 +1,4 @@
+import { tutorialVideo } from "./tutorial-video.mjs";
 import { publicEditorAssets } from "./public-editor-assets.mjs";
 import { reviewerRoutes } from "./reviewer-routes.mjs";
 import { createServer } from "node:http";
@@ -154,6 +155,9 @@ const server=createServer(async (req,res)=>{
       const logo = installation?.logo;
       if (!assets.has(file) && file !== logo?.file) response=json({error:"Page not found."},404);
       else if (!["HEAD","GET"].includes(req.method)) response=json({error:"Use GET."},405);
+      else if (file === "footbridge-tour.mp4") {
+        response = tutorialVideo(await readFile(new URL("../footbridge-tour.mp4", import.meta.url)), req.method, req.headers.range);
+      }
       else if (file === logo?.file) response=new Response(req.method === "HEAD" ? null : logo.bytes,{headers:{"Content-Type":logo.type}});
       else {
         const mime=file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".png") ? "image/png" : file.endsWith(".html") ? "text/html" : file.endsWith(".css") ? "text/css" : file.endsWith(".json") ? "application/json" : file.endsWith(".js") || file.endsWith(".mjs") ? "text/javascript" : "text/plain";

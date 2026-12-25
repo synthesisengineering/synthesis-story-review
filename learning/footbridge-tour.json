@@ -1,0 +1,101 @@
+{
+  "sha256": "eeeb2eb977305554c49159691ab63af56beb94dff8a1e0da16253c846943923d",
+  "scenes": [
+    {
+      "title": "What closes?",
+      "text": "Read the short story beside the town notice. A parent could think the street is closed. Only the footbridge is closing.",
+      "target": {
+        "tag": "blockquote",
+        "id": "example-draft",
+        "text": "Walking across Mill Street on Tuesday morning? Between 7 a.m. and noon, take the signed route along Dock Street. It's step-free. Leave ten minutes earlier than usual.",
+        "color": "rgb(32, 49, 43)",
+        "size": "18.7px",
+        "weight": "400"
+      }
+    },
+    {
+      "title": "See a second read",
+      "text": "Choose Start practice review. This opens a saved review of the fictional story, so you can work without sending a draft.",
+      "target": {
+        "tag": "button",
+        "id": "practice-start",
+        "text": "Start practice review",
+        "color": "rgb(255, 255, 255)",
+        "size": "15.98px",
+        "weight": "600"
+      }
+    },
+    {
+      "title": "Find the next call",
+      "text": "The review asks where people approaching from either side can join the detour. The notice leaves that out. Ask public works.",
+      "target": {
+        "tag": "div",
+        "id": "",
+        "text": "A question for public works or the route operator Where does someone coming from each direction join the alternate route? If the turns differ, give a starting point for each approach. Copy question",
+        "color": "rgb(26, 26, 26)",
+        "size": "17px",
+        "weight": "400"
+      }
+    },
+    {
+      "title": "Open Clarity",
+      "text": "The reviewer points to “Walking across Mill Street.” Naming the footbridge would tell a parent which crossing to avoid.",
+      "target": {
+        "tag": "mark",
+        "id": "",
+        "text": "Walking across Mill Street on Tuesday morning?",
+        "color": "rgb(26, 26, 26)",
+        "size": "17px",
+        "weight": "400"
+      }
+    },
+    {
+      "title": "Test the advice",
+      "text": "Open Fact check and choose the line about leaving earlier. The notice gives a walking time. Does the reader need advice about when to leave?",
+      "target": {
+        "tag": "button",
+        "id": "",
+        "text": "Adapt",
+        "color": "rgb(45, 93, 58)",
+        "size": "15.3px",
+        "weight": "400"
+      }
+    },
+    {
+      "title": "Try your wording",
+      "text": "Choose Adapt. Enter “Allow ten extra minutes on foot.” Choose Use my version. You could also keep the advice for a family on a schedule.",
+      "target": {
+        "tag": "button",
+        "id": "",
+        "text": "Use my version",
+        "color": "rgb(45, 93, 58)",
+        "size": "15.3px",
+        "weight": "600"
+      }
+    },
+    {
+      "title": "Reread the draft",
+      "text": "The last sentence now leaves the departure time to the reader. The opening still needs work. Restart practice review to try another edit.",
+      "target": {
+        "tag": "textarea",
+        "id": "practice-draft",
+        "text": "Walking across Mill Street on Tuesday morning? Between 7 a.m. and noon, take the signed route along Dock Street. It's step-free. Allow ten extra minutes on foot.",
+        "color": "rgb(26, 26, 26)",
+        "size": "17px",
+        "weight": "400"
+      }
+    },
+    {
+      "title": "Explain your call",
+      "text": "In a live review, choose Feedback and say what a reader would lose. Copy the note, check it and share it where you choose.",
+      "target": {
+        "tag": "blockquote",
+        "id": "",
+        "text": "The review suggested cutting “signed.” I’d keep it. A walker who reaches Dock Street needs to know what to look for.",
+        "color": "rgb(26, 75, 59)",
+        "size": "21.08px",
+        "weight": "500"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 FROM node:24-alpine AS editor
 WORKDIR /source
-COPY story-review.svg story-review-small.svg story-review-touch.png *.html *.css *.js *.mjs editorial-rubric.json LICENSE ./
+COPY story-review.svg story-review-small.svg story-review-touch.png *.html *.css *.js *.mjs footbridge-tour.mp4 editorial-rubric.json LICENSE ./
 COPY evaluation/ ./evaluation/
 COPY hosting/public-editor-assets.mjs hosting/stage-editor.mjs ./hosting/
 RUN node hosting/stage-editor.mjs /editor

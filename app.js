@@ -1,3 +1,4 @@
+import { setupTour } from "./editor-tour.mjs";
 import { accountControls, localAccountControls, showBrowserSignIn } from "./account-review.mjs";
 import { readArticle, articleSize } from "./article-review.mjs";
 import { showArticle, revisionComparison } from "./article-view.mjs";
@@ -1137,3 +1138,5 @@ if (document.readyState === "loading") {
 } else {
   init();
 }
+
+setupTour();
