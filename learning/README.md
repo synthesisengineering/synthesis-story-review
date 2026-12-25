@@ -15,6 +15,8 @@ Synthesis Story Review gives writers and editors an AI reading of a draft. You c
 
 For a story of your own, [walk through a submission](https://storyreview.synthesiswork.org/tutorial.html#own-story), [check a link or a publisher edition](https://storyreview.synthesiswork.org/tutorial.html#link-help) or [choose a reviewer](https://storyreview.synthesiswork.org/tutorial.html#methods). Afterward you can [save an editorial record](https://storyreview.synthesiswork.org/tutorial.html#save-review) or [compare two drafts](https://storyreview.synthesiswork.org/tutorial.html#compare-drafts).
 
+You can paste a draft and a source while the review controls load. The editor waits for you to choose **Review my draft**. Read the name of the service beside the button before you send anything. If the button stays unavailable, save a copy of your work before reloading the page.
+
 ## Read once before the reviewer does
 
 Imagine a parent walking a child to school. A notice says the Mill Street footbridge will close for the morning. The story opens by asking whether you’re walking across Mill Street. A parent crossing at street level could take an unnecessary detour. Naming the footbridge fixes that. The word “signed” earns its place in the directions because it gives a walker something to look for.

@@ -153,12 +153,12 @@
       <p class="form-help" id="link-explanation" hidden>Preview fetches the publisher’s public page. You can edit the article before sending it for review.</p>
       <div id="turnstile-widget" data-sitekey="0x4AAAAAADT4O5nhrIrbm28X"></div>
       <div class="draft-actions">
-        <button type="button" id="analyze-button" class="primary-button" aria-describedby="provider-disclosure allowance-summary">Review my draft</button>
+        <button type="button" id="analyze-button" class="primary-button" aria-describedby="provider-disclosure allowance-summary" disabled>Review my draft</button>
         <a id="example-button" class="example-link" href="article-example.html" target="_blank" rel="noopener">Explore a full article review</a>
         <a class="example-link" href="#source-name">Add reporting</a>
       </div>
       <p class="form-help" id="provider-disclosure">
-        <span id="review-route">Checking which service will receive your draft and attached reporting.</span>
+        <span id="review-route">You can keep writing while the review controls load.</span>
         <button type="button" class="link-button" id="change-reviewer" aria-controls="review-settings" hidden>Change reviewer</button><br>
         <span id="review-audience">The review opens in this tab.</span>
         <span id="review-policies">The provider and site host set their own rules for staff access and retention.</span>
@@ -227,7 +227,7 @@
     <details class="review-options" id="review-settings">
       <summary>Review options</summary>
       <!-- editor-details -->
-      <button type="button" id="local-button" class="note-button">Check wording on this device</button>
+      <button type="button" id="local-button" class="note-button" disabled>Check wording on this device</button>
       <p class="form-help">Looks for common English phrases that can hide a result, a source, or the point of a sentence. Your draft stays in this browser during this check.</p>
       <fieldset class="mode-fieldset">
         <legend>Where to send a review</legend>
@@ -306,7 +306,7 @@
         <label><input type="radio" name="mode" value="artifact" checked> A piece of writing</label>
         <label><input type="radio" name="mode" value="full-response"> A full chat response, including its introduction and sign-off</label>
       </fieldset>
-      <button type="button" id="detailed-button" class="note-button">Run detailed analysis</button>
+      <button type="button" id="detailed-button" class="note-button" disabled>Run detailed analysis</button>
       </div>
     </details>
 

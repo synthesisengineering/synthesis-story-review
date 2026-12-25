@@ -5,7 +5,7 @@ const stops = [
   ["source-text", "Check the reporting", "Name a record and paste the lines that bear on the claim. Include dates and qualifications. Use a separate record for each source. You can review writing alone, too."],
   ["reader-assignment", "Describe a reader", "For example, a parent walking to school from the west bank for the first time. Say what they know and what they need to do."],
   ["provider-disclosure", "See who receives it", "The named AI service receives the draft and any question, audience note and reporting you attach. Review options shows any alternatives available here."],
-  ["analyze-button", "Make the call", "When you choose to review, start with one quoted passage. Would the suggestion help your reader? Check the source separately. Finishing this tour sends nothing."]
+  ["analyze-button", "Make the call", "Finishing this tour sends nothing. When the review button is ready, check the destination and decide whether to send your work. Start with one quoted passage. Would the suggestion help your reader?"]
 ];
 
 export function setupTour() {
