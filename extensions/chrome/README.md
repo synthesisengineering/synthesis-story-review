@@ -2,9 +2,19 @@
 
 ![Story Review pencil and page](icons/icon-32.png) Look for the pencil on a plum square in your toolbar. It opens Synthesis Story Review at [storyreview.synthesiswork.org](https://storyreview.synthesiswork.org/). You can read the text there before you send it to a reviewer.
 
-Select words on a publisher’s page and choose **Review this selection in Synthesis Story Review** in the context menu. The editor opens with that passage ready to review. To bring in the whole article, choose **Preview this article in Synthesis Story Review**, then **Preview article** in the editor. Check the headline and last paragraph. You can repair an incomplete extract or paste the text yourself before choosing **Review my draft**.
+## Try a passage without requesting a review
 
-The toolbar also accepts pasted text. The extension transfers a selection into the editor tab and keeps it out of the address bar and extension storage. Preview contacts the publisher for a public page. Choosing **Review my draft** sends the text and any reporting record to the named reviewer. [Editor and privacy note](https://storyreview.synthesiswork.org/#draft-privacy)
+1. Open the pencil. Press Tab to reach **Or paste text**, press Enter, then Tab into the text box. Try “The library stayed open until nine on Thursday.”
+2. Tab to **Open pasted text in the editor** and press Enter. A new tab should show that sentence and **Review this excerpt**. You can edit the passage or close the tab here. The extension follows your light or dark theme.
+3. To try a selection instead, highlight a paragraph on a page you can share. Open the pencil and choose **Open my selection in the editor**, or right-click the paragraph and choose **Review this selection in Synthesis Story Review**.
+
+## Bring in a whole article
+
+Choose **Preview this article** in the toolbar or **Preview this article in Synthesis Story Review** in the page’s context menu. Check the address in the editor before choosing **Preview article**. That step asks the site to retrieve the public page. Compare the headline, opening and last paragraph with the original.
+
+If the publisher blocks access, paste text you have permission to share. If you pasted a whole story through the toolbar, check the text and choose **I’ve checked the whole article**. The review button changes to **Review my draft**. Leave a partial passage marked as an excerpt.
+
+The extension puts your selection in the public editor tab and keeps it out of the address bar and extension storage. Choosing either review button sends the text and attached reporting to the reviewer shown there. [How the editor handles a draft](https://storyreview.synthesiswork.org/#draft-privacy)
 
 ## Local install (developer mode) for testing
 

@@ -107,6 +107,30 @@ class InstallationCopyTests(unittest.TestCase):
         self.assertIn("<h1>" + manifest["name"] + "</h1>", popup)
         self.assertIn("](" + icons["32"] + ")", (folder / "README.md").read_text())
 
+    def test_extension_walkthrough_matches_the_editor_after_transfer(self):
+        folder = ROOT / "extensions/chrome"
+        popup = (folder / "popup.html").read_text()
+        guide = (folder / "README.md").read_text()
+        intake = (ROOT / "draft-intake.mjs").read_text()
+        labels = re.findall(r'<(?:button|summary)\b[^>]*>([^<]+)<', popup)
+        self.assertEqual(len(labels), 4)
+        for label in labels:
+            self.assertIn(f"**{label}**", guide)
+        for label in ["Preview article", "Review this excerpt", "Review my draft"]:
+            self.assertIn(f'"{label}"', intake)
+            self.assertIn(f"**{label}**", guide)
+        self.assertIn("Review this excerpt", popup)
+        confirm = re.search(r'id="import-complete"[^>]*>([^<]+)<', self.html).group(1)
+        self.assertIn(f"**{confirm}**", guide)
+
+    def test_extension_controls_work_in_light_dark_and_forced_colors(self):
+        css = (ROOT / "extensions/chrome/popup.css").read_text()
+        self.assertRegex(css, r"(?m)^button\s*\{[^}]*min-height:\s*44px")
+        self.assertIn("prefers-color-scheme: dark", css)
+        self.assertIn("forced-colors: active", css)
+        self.assertRegex(css, r":focus-visible\s*\{[^}]*outline:\s*3px solid")
+        self.assertNotRegex(css, r"@import|url\s*\(")
+
     def test_page_shows_every_published_command(self):
         for command in PUBLISHED:
             self.assertIn(command, self.section)
