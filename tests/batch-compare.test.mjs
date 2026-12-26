@@ -294,6 +294,51 @@ test("the editors can discuss passages before the coordinator opens any model re
   assert.match(comparisonPage(compareEditors(study,pair)),/no finished judgments in common/);
 });
 
+test("the offline discussion waits for two complete returns in opposite reading orders",async t=>{
+  const {run,dir}=await inRun(t,hundredPairs().slice(0,6));
+  await writeRunFiles(run);
+  const {writeFile,access}=await import("node:fs/promises");
+  const data=embeddedStudy(await readFile(join(dir,"editor-ballot.html"),"utf8"));
+  const entries=["forward","reverse"].map((order,i)=>({
+    format:"slopcheck-independent-judgments/1",runId:data.runId,order,editor:"Desk "+i,
+    cases:data.cases.map(c=>({id:c.id,sealed:true,drafts:c.drafts.map(d=>({draft:d.label,ratings:{clarity:i+2}}))}))
+  }));
+  // Reverse the drafts within the second file. Compare by label, never by position.
+  for(const c of entries[1].cases.reverse())c.drafts.reverse();
+  const compare=async pair=>{
+    for(const [i,entry] of pair.entries())await writeFile(join(dir,i+".json"),JSON.stringify(entry));
+    return spawnSync(process.execPath,[fileURLToPath(new URL("../evaluation/compare-editors.mjs",import.meta.url)),
+      "--ballot","editor-ballot-reverse.html","--judgments","0.json","--judgments","1.json",
+      "--out","discussion.html"],{cwd:dir,encoding:"utf8"});
+  };
+  const report=join(dir,"discussion.html");
+  for(const [corrupt,reason] of [
+    [files=>files[1].cases[1].sealed=false,/Reader 2.*2 of 3/i],
+    [files=>files[0].cases.pop(),/Reader 1.*2 of 3/i],
+    [files=>files[1].order="forward",/opposite reading orders/i],
+    [files=>files[0].cases[1].drafts.pop(),/Reader 1.*draft/i],
+    [files=>files[1].cases[2].drafts=[],/Reader 2.*draft/i],
+    [files=>files[0].cases[0].drafts[1].ratings.clarity=7,/Reader 1.*scale/i],
+    [files=>files[1].cases[0].drafts[0].ratings="4",/Reader 2.*ratings/i],
+    [files=>files[0].cases[2].drafts[0].sourceVerdict=false,/Reader 1.*source judgment/i],
+    [files=>files[1].cases[0].drafts[1].quotes={clarity:"Not from this draft."},/Reader 2.*quotation/i],
+  ]){
+    const copies=structuredClone(entries);
+    corrupt(copies);
+    const failure=await compare(copies);
+    assert.equal(failure.status,1,String(reason));
+    assert.match(failure.stderr,reason);
+    await assert.rejects(access(report),{code:"ENOENT"});
+  }
+  // A complete return can still leave any judgment unassessed.
+  entries[0].cases[1].drafts[0].ratings={};
+  const ok=await compare(entries);
+  assert.equal(ok.status,0,ok.stderr);
+  const html=await readFile(report,"utf8");
+  assert.match(html,/Both readers finished all 3 assignments/);
+  assert.match(html,/Clarity<\/th><td>5<\/td><td>0<\/td><td>5<\/td><td>1<\/td>/);
+});
+
 test("the independent discussion uses only the supplied files and keeps missing evidence explicit",async t=>{
   const input=hundredPairs().slice(0,2);
   for(const row of input)row.draft+="\n<em>North</em>";
@@ -306,7 +351,7 @@ test("the independent discussion uses only the supplied files and keeps missing 
   const data=embeddedStudy(await readFile(join(temp,"ballot.html"),"utf8"));
   for(const [i,n] of [2,4].entries()){
     const entry={format:"slopcheck-independent-judgments/1",runId:data.runId,order:i?"reverse":"forward",editor:"Private "+i,
-      cases:[{id:data.cases[0].id,sealed:true,drafts:[{draft:"A",ratings:{clarity:n},quotes:{clarity:i?"":"<em>North</em>"}}]}]};
+      cases:[{id:data.cases[0].id,sealed:true,drafts:[{draft:"A",ratings:{clarity:n},quotes:{clarity:i?"":"<em>North</em>"}},{draft:"B"}]}]};
     await writeFile(join(temp,i+".json"),JSON.stringify(entry));
   }
   const exec=()=>spawnSync(process.execPath,[fileURLToPath(new URL("../evaluation/compare-editors.mjs",import.meta.url)),

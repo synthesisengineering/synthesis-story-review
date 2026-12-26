@@ -246,6 +246,13 @@ test("two synthetic independent editor ballots download offline and join the coo
         await second.getByRole("group",{name:"Clarity",exact:true}).getByLabel("Your rating").selectOption("4");
       }
       await facts.getByLabel("Exact words in the reporting record").fill(record);
+      if(i===0){
+        const progress=page.waitForEvent("download");
+        await page.getByRole("button",{name:"Download my judgments"}).click();
+        const partial=JSON.parse(await readFile(await (await progress).path(),"utf8"));
+        assert.equal(partial.cases[0].sealed,false);
+        assert.match(await page.getByRole("status").innerText(),/saved your progress.*0 of 1/i);
+      }
       await page.getByRole("button",{name:"Finish this assignment"}).click();
       assert.match(await page.getByRole("status").innerText(),/marks are locked/);
       assert.equal(await page.getByRole("heading",{name:"Reviewer’s reading"}).count(),0);
@@ -256,6 +263,7 @@ test("two synthetic independent editor ballots download offline and join the coo
       await page.getByRole("button",{name:"Download my judgments"}).click();
       const filename=join(dir,"synthetic-editor-"+(i+1)+".json");
       await (await download).saveAs(filename);
+      assert.match(await page.getByRole("status").innerText(),/all assignments are locked/i);
       const ballot=JSON.parse(await readFile(filename,"utf8"));
       assert.equal(ballot.format,"slopcheck-independent-judgments/1");
       assert.equal(ballot.order,i===0?"forward":"reverse");
@@ -271,7 +279,7 @@ test("two synthetic independent editor ballots download offline and join the coo
     } finally {await context.close();}
   }
   assert.deepEqual(requests,[]);
-  await checkDiscussion(dir,files,quote);
+  await checkDiscussion(t,dir,files,quote);
   await batchMain(["summarize","--out",dir,"--judgments",files[0],"--judgments",files[1]]);
   const summary=JSON.parse(await readFile(join(dir,"editor-summary.json"),"utf8"));
   assert.deepEqual(summary.editors.map(editor=>editor.order),["forward","reverse"]);
@@ -286,14 +294,20 @@ test("two synthetic independent editor ballots download offline and join the coo
   assert.ok(Number.isInteger(joined.modelPoints));assert.ok(joined.reviewerQuote.length>0);
 });
 
-async function checkDiscussion(dir,files,quote) {
+async function checkDiscussion(t,dir,files,quote) {
   const {readBallot,compareEditors,comparisonPage}=await import("../../evaluation/compare-editors.mjs");
   const ballot=readBallot(await readFile(join(dir,"editor-ballot-reverse.html"),"utf8"));
   const pair=await Promise.all(files.map(async file=>JSON.parse(await readFile(file,"utf8"))));
   const expected=comparisonPage(compareEditors(ballot,pair));
+  const mobile=process.env.STORY_REVIEW_TEST_BROWSER==="webkit"?await webkit.launch():null;
+  if(mobile)t.after(()=>mobile.close());
   for (const width of [1280,390]) {
-    const context=await browser.newContext({offline:true,acceptDownloads:true,viewport:{width,height:844}});
+    const phone=width===390&&mobile;
+    // WebKit's offline mode blocks file: URLs. Refuse network traffic in both engines.
+    const context=await (phone||browser).newContext({offline:!phone,serviceWorkers:"block",acceptDownloads:true,
+      ...(phone?devices["iPhone 13"]:{viewport:{width,height:844}})});
     try {
+      await context.route(/^https?:/i,route=>route.abort());
       const errors=[],requests=[];
       context.on("request",r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
       const page=await context.newPage();
@@ -302,10 +316,29 @@ async function checkDiscussion(dir,files,quote) {
       await page.goto(pathToFileURL(join(dir,"compare-readings.html")).href);
       const first=page.getByLabel("Reader 1"),second=page.getByLabel("Reader 2");
       const save=page.locator("#save"),results=page.locator("#result");
+      const compare=page.getByRole("button",{name:"Compare readings"});
+      const replace=entry=>second.setInputFiles({name:"return.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(entry))});
       await first.setInputFiles(files[0]);
       assert.equal(await save.isVisible(),false);
+      await replace({...pair[1],order:pair[0].order});
+      await page.getByRole("status").filter({hasText:/opposite reading orders/i}).waitFor();
+      assert.equal(await results.innerText(),"");
+      assert.equal(await save.getAttribute("href"),null);
+      assert.equal(await compare.isEnabled(),false);
+      const unfinished=structuredClone(pair[1]);
+      unfinished.cases[0].sealed=false;
+      await replace(unfinished);
+      await page.getByText(/Reader 2.*0 of 1/i).waitFor();
+      assert.equal(await compare.isEnabled(),false);
       await second.setInputFiles(files[1]);
+      await page.getByText(/Both files are ready/).waitFor();
+      assert.equal(await results.innerText(),"");
+      assert.equal(await save.getAttribute("href"),null);
+      assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
+      await compare.focus();
+      await page.keyboard.press("Enter");
       await save.waitFor();
+      assert.equal(await results.evaluate(el=>el===document.activeElement),true);
       assert.equal(await results.getByRole("article").count(),1);
       assert.ok((await results.innerText()).includes(quote));
       assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
@@ -320,12 +353,23 @@ async function checkDiscussion(dir,files,quote) {
       await page.getByText(/distinct editor label/).waitFor();
       assert.equal(await results.innerText(),"");
       assert.equal(await save.getAttribute("href"),null);
+      assert.equal(await compare.isEnabled(),false);
       await second.setInputFiles({name:"note.json",mimeType:"application/json",buffer:Buffer.from("not JSON")});
       await page.getByText(/could not be read/).waitFor();
+      const incomplete=structuredClone(pair[1]);
+      incomplete.cases[0].drafts.pop();
+      await replace(incomplete);
+      await page.getByText(/Reader 2.*every draft/i).waitFor();
+      assert.equal(await compare.isEnabled(),false);
+      assert.equal(await save.getAttribute("href"),null);
       await second.setInputFiles(files[1]);
+      await page.getByText(/Both files are ready/).waitFor();
+      assert.equal(await results.innerText(),"");
+      await compare.click();
       await save.waitFor();
       await page.getByRole("button",{name:"Clear files"}).click();
       assert.equal(await save.isVisible(),false);
+      assert.equal(await compare.isEnabled(),false);
       assert.equal(await first.inputValue(),"");
       assert.equal(await second.inputValue(),"");
       assert.equal(await results.innerText(),"");

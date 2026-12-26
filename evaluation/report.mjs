@@ -27,7 +27,7 @@ export function composeBallot(study,assets,order="forward") {
   ballot.order=order;
   return composePage(ballot,assets,{
     title:"Independent editor ballot",editorLabel:"Your editor label",
-    intro:"Read the assignment and its reporting record, then judge each draft on its own words. Choose Finish this assignment when you are ready for its marks to count. You can leave any dimension unassessed. Download your judgments to save your work or return them to the coordinator. This ballot works offline.",
+    intro:"Read the assignment and its reporting record, then judge each draft on its own words. You can leave any dimension unassessed. Download your judgments to save your work at any time. Finish every assignment before returning your final file. This ballot works offline.",
     finish:"Finish this assignment",hint:"Finish the assignment to lock the marks you entered. Empty ratings stay unassessed.",
     notice:"Your marks are locked for this assignment. You can download them or move to another assignment."
   },"");
@@ -49,7 +49,8 @@ export function composeDiscussion(study,{readings,discussion}) {
 label{min-width:0;background:white;border:1px solid #b4c7bf;border-radius:.4rem;padding:1rem;font-weight:600}
 input{display:block;width:100%;margin-top:.45rem;font:inherit;font-weight:400;font-size:1rem}
 input::file-selector-button,button,a{font:inherit;cursor:pointer;border:1px solid #265e42;border-radius:.3rem;padding:.6rem .85rem;color:#265e42;background:#fff}
-a{display:inline-block;color:#fff;background:#265e42;text-decoration:none}
+a,#compare:enabled{display:inline-block;color:#fff;background:#265e42;text-decoration:none}
+button:disabled{cursor:default;color:#58655d;border-color:#b4c7bf;background:#edf1ee}
 :focus-visible{outline:3px solid #91550a;outline-offset:3px}
 [hidden]{display:none}.actions{display:flex;gap:.7rem;flex-wrap:wrap}#state{font-weight:600}#state.error{color:#962c1a}
 @media(max-width:36rem){header{font-size:.9rem}.files{gap:.55rem}label{padding:.6rem}h1{font-size:1.85rem}.setup{font-size:1rem}}
@@ -57,15 +58,15 @@ a{display:inline-block;color:#fff;background:#265e42;text-decoration:none}
 </style></head><body><main><header>Synthesis Story Review</header>
 <h1>Where did the editors differ?</h1>
 <div class="setup">
-<p>Choose each editor’s JSON file for ${total===1?"this draft":"these "+total+" drafts"}. Model reviews are in a separate report.</p>
+<p>Choose the two final files for ${total===1?"this draft":"these "+total+" drafts"}. One reader uses the forward ballot and the other uses the reverse. You choose when to show their judgments.</p>
 <div class="files">
 <label>Reader 1<input type="file" id="one" accept=".json,application/json"></label>
 <label>Reader 2<input type="file" id="two" accept=".json,application/json"></label>
 </div>
 <p id="state" role="status">Both files stay on this device. Keep this page private. It contains the drafts and their reporting.</p>
-<div class="actions"><a id="save" download="discussion.html" hidden>Download discussion</a><button type="button" id="clear" hidden>Clear files</button></div>
+<div class="actions"><button type="button" id="compare" disabled>Compare readings</button><a id="save" download="discussion.html" hidden>Download discussion</a><button type="button" id="clear" hidden>Clear files</button></div>
 </div>
-<div id="result"></div>
+<div id="result" tabindex="-1"></div>
 </main><script type="application/json" id="study-data">${inlineJSON(data)}</script>
 <script type="module">${readings}
 const scale=${inlineJSON(scale)};
