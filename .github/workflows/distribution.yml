@@ -12,11 +12,13 @@ jobs:
   consumers:
     strategy:
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [ubuntu-latest]
         python: ['3.12', '3.13', '3.14']
         include:
-          # The CLI's floor, which README.md promises: Python 3.9, as Apple ships it at /usr/bin/python3.
-          - os: macos-latest
+          # One Mac: the browser tests of the phone editor, which found three faults here that Linux did not, and the
+          # CLI's floor, which README.md promises: Python 3.9, as Apple ships it at /usr/bin/python3. It is an Intel
+          # one because GitHub is often out of its Apple silicon Macs and cancels a job that waited 15 minutes for one.
+          - os: macos-26-intel
             python: apple
     runs-on: ${{ matrix.os }}
     steps:
@@ -80,7 +82,7 @@ jobs:
           jq -e '.ready == true' "$RUNNER_TEMP/story-review-health.json"
           node --test tests/browser/container.mjs
       - name: Reporter editing session in mobile WebKit
-        if: matrix.os == 'macos-latest' && matrix.python == '3.12'
+        if: runner.os == 'macOS'
         working-directory: tests/browser
         env:
           STORY_REVIEW_TEST_BROWSER: webkit
