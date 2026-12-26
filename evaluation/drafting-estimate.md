@@ -10,6 +10,12 @@ Use material you have permission to evaluate. Create three disjoint sets. The fi
 
 The metadata JSON has five text fields. Use `id` (a new ID whenever the reference changes), `description` (models, dates and intended population), `language`, `genre` and `source` (the reference’s provenance). These fields will be visible to visitors. Each line of the training input is JSON with `split` (`fit`, `calibration` or `test`), `group` (an opaque grouping ID), `origin` (`human` or `model`) and `text`. Group texts before assigning splits. The builder rejects repeat texts and source groups spanning multiple splits. It cannot infer who wrote an anonymous story.
 
+For example, a reporter and a model might draft two versions of the same library story. Give both the same group ID and put them in the same set. If one spreadsheet calls that assignment `Desk 07` and another calls it `desk 07 `, the builder treats them as one group. Testing on a story the method has already seen could make the results look more reliable than they are.
+
+For duplicate checks the builder normalizes Unicode (NFKC), lowercases the text, ignores leading and trailing whitespace and treats runs of whitespace as one space. It applies these checks to group IDs and full texts. It measures the original wording.
+
+If the builder stops on a match, it gives both record numbers without quoting either story. Count from 1 and skip blank lines. Keep related drafts together and remove duplicate copies before rebuilding. Check for paraphrases, translations and other versions yourself.
+
 ~~~sh
 node evaluation/build-involvement-reference.mjs metadata.json labeled.jsonl reference.json
 ~~~

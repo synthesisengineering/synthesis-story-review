@@ -8,18 +8,28 @@ const roles=["fit","calibration","test"];
 const kinds=["human","model"];
 const average=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 
+// Compare equivalent imports together. Measure the original text below.
+const comparisonKey=value=>value.normalize("NFKC").toLowerCase().replace(/\s+/gu," ").trim();
+
 // Scale each feature by pooled variance and project onto the two class means.
 export function buildReference(metadata, records) {
   const partitions=Object.fromEntries(roles.map(role=>[role,[]]));
-  const groups=new Map(), seen=new Set();
+  const groups=new Map(), seen=new Map();
+  let number=0;
   for (const row of records) {
+    number++;
     if (!roles.includes(row.split) || !kinds.includes(row.origin) || typeof row.group!=="string" ||
         !row.group.trim() || typeof row.text!=="string") throw new TypeError("Supply a role, source group, text and known drafting origin for each reference.");
-    if (groups.has(row.group) && groups.get(row.group)!==row.split) throw new Error("A source group crosses reference splits.");
-    groups.set(row.group,row.split);
-    const digest=createHash("sha256").update(row.text.toLowerCase().replace(/\s+/gu," ").trim()).digest("hex");
-    if (seen.has(digest)) throw new Error("A reference text appears more than once.");
-    seen.add(digest);
+    const group=comparisonKey(row.group), first=groups.get(group);
+    if (first && first.split!==row.split) {
+      throw new Error(`A source group crosses reference splits. Check records ${first.number} and ${number}.`);
+    }
+    if (!first) groups.set(group,{split:row.split,number});
+    const digest=createHash("sha256").update(comparisonKey(row.text)).digest("hex");
+    if (seen.has(digest)) {
+      throw new Error(`A reference text appears more than once. Check records ${seen.get(digest)} and ${number}.`);
+    }
+    seen.set(digest,number);
     const values=measurements(row.text);
     if (values) partitions[row.split].push({origin:row.origin,values});
   }
