@@ -19,7 +19,7 @@ async function main() {
     throw new Error("Provide --ballot, two --judgments files and a new --out file ending in .html.");
   const ballot=readBallot(await readFile(values.ballot,"utf8"));
   const returns=await Promise.all(values.judgments.map(async name=>JSON.parse(await readFile(name,"utf8"))));
-  const report=comparisonPage(compareEditors(ballot,returns));
+  const report=comparisonPage(compareEditors(ballot,returns,{requireFinal:true}));
   await writeFile(values.out,report,{flag:"wx",mode:0o600});
 }
 

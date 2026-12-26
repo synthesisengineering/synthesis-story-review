@@ -66,7 +66,9 @@
       ...(independent?{order:study.order}:{}),editor:editor.value.trim(),cases:[...votes.values()]});
     const finished=[...votes.values()].filter(c=>c.sealed).length;
     status.textContent=independent
-      ? "Saved your work. Finished assignments: "+finished+" of "+study.cases.length+". The coordinator counts only finished assignments."
+      ? (finished===study.cases.length
+        ? "All assignments are locked. Return this download to your coordinator."
+        : "Saved your progress. You finished "+finished+" of "+study.cases.length+". Resume with this file and finish every assignment before returning your judgments.")
       : "Saved your comparison notes for the debrief.";
   }));
   const resume=node("input");resume.type="file";resume.accept="application/json,.json";
@@ -151,7 +153,9 @@
         ballot.sealed=true;draw();status.textContent=ballotUI.notice;
       });
       current.append(node("p",ballotUI.hint),seal);
-    } else current.append(node("p","Your independent marks are locked for this assignment. Download them when ready."));
+    } else current.append(node("p",independent
+      ? "Your marks are locked for this assignment. Download your judgments before closing the ballot."
+      : "Your marks are locked for this assignment. Download them when ready."));
   }
   draw();
 })();

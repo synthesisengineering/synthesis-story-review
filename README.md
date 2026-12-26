@@ -26,6 +26,8 @@ A fresh sponsored review sends up to 48,000 characters to the provider named in 
 
 Use the browser to see how a revision changed the prose and which passages the reviewer would keep. An engineering team can install the same reviewer, submit articles through a versioned HTTP API or MCP, and run blind comparisons in bulk using its own model credentials. Start with two fictional drafts and saved readings to see the output without making a provider call. [Compare two drafts](https://storyreview.synthesiswork.org/compare.html#library) · [Batch quickstart](evaluation/README.md) · [Self-hosted API](hosting/MACHINE-REVIEW.md)
 
+Two editors can also [compare their readings offline](evaluation/README.md#give-independent-editors-the-ballot) before seeing the model’s answers. Each reads the same drafts in a different order. The coordinator checks both final files and chooses when to show the passages where the editors disagreed.
+
 For a newsroom or another organization, build the supplied container or run the Node service from a checkout. The operator controls access, model choice, provider costs and storage. A keyed machine request can retain a review receipt containing quotations. The public browser’s daily counter stores usage totals. [Installation and accounting](hosting/README.md) · [Machine request receipts](hosting/MACHINE-REVIEW.md)
 
 ## Install the command-line analysis

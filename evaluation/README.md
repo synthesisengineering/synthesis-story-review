@@ -16,7 +16,7 @@ Read the source, open each draft, and enter an independent five-level rating and
 
 The revised library draft has a story mean of 85.6/100 in this worked reading. Reader value and clarity share its lowest score, 82/100. The report shows each reviewer's actual points beside the word rating and quotes the passage behind it. A story mean needs points for all five dimensions. If only some were scored, you can see the lowest of those. Older word-only readings retain their original ratings.
 
-The worked report contains the reviewer's findings in its HTML so you can reveal them offline. For an independent reading, use the separate ballot below.
+The worked report contains the reviewer's findings in its HTML so you can reveal them offline. To try an [independent reading](#give-independent-editors-the-ballot), keep that report closed and start with the two ballots in the same folder.
 
 To compare your own revisions in the browser, open the [comparison screen](https://storyreview.synthesiswork.org/compare.html). Pasting two texts shows changed paragraphs and an unchanged passage. A completed review from the editor or a saved comparison draft adds the five ratings and claim-by-claim evidence. The public worked example is also available on that screen.
 
@@ -54,9 +54,10 @@ Use these ballots to compare independent judgments of anonymous drafts. Each edi
 
 1. Prepare the material each editor should read. Remove identifying bylines, model signatures and answer hints from the assignment, draft and reporting text before starting the run. Preserve the facts and qualifications needed to judge the writing. The ballot copies the text you supplied. The original source filename, generator names and private case and draft IDs are omitted.
 2. Give each editor a distinct neutral label and **one** offline ballot from the run directory. Alternate `editor-ballot.html` and `editor-ballot-reverse.html` so the same article does not always come first. The second file reverses both the assignments and the drafts within each assignment. Both contain the same reporting, rubric and anonymous draft letters. Keep the directory, its comparison key and `blind-report.html` with the coordinator. That report includes the model's answers even before anyone clicks Reveal.
-3. In the ballot, read Draft A and Draft B. Under **Your passage judgments**, choose a rating and quote the exact words behind it. Use **Source fidelity** to record a factual concern and the words in the reporting that bear on it. Leave a dimension unassessed when you cannot judge it. **Finish this assignment** locks its marks. **Download my judgments** saves the editor's JSON file, which they can return to the coordinator or use to resume a partial reading. Closing the page discards edits that have never been downloaded.
-4. Collect one judgment file per editor. [Compare the two independent readings](#discuss-the-passages-before-opening-model-results) while the model assessments are still hidden. Record why the editors disagreed and keep both original returns.
-5. Once the editors have discussed the passages, use the [coordinator's summary command](#results-for-software-and-editors) to join finished assignments to the model results. An editor can return two finished assignments and resume a third. The summary reports how many assignments were finished, in progress or unvisited. An unfinished rating contributes no vote. Agreement requires two ratings of the same draft and dimension.
+3. Read each draft. Under **Your passage judgments**, choose a rating and quote the exact words behind it. Use **Source fidelity** to record a factual concern and the words in the reporting that bear on it. Leave a dimension unassessed when you cannot judge it. **Finish this assignment** locks the marks for that assignment.
+4. Use **Download my judgments** before closing the page. You can pause at any time. To continue, open your original ballot and choose **Resume from a judgment file**. Once you finish every assignment, download again and return that final file to the coordinator.
+5. Collect one final file per editor. Keep both originals. [Compare the two independent readings](#discuss-the-passages-before-opening-model-results) while the model assessments are still hidden. Record why the editors disagreed.
+6. After the discussion, use the [coordinator's summary command](#results-for-software-and-editors) to join finished assignments to the model results. This separate analysis also accepts partial files. It counts finished, in-progress and unvisited assignments separately. Agreement requires two ratings of the same draft and dimension.
 
 The comparison report saves separate debrief notes. An older download can be opened in the comparison report, but its file format did not record which page produced it. For an independent reading, generate the current ballot with the run’s `report` command and give it to a reader who has yet to see the machine judgments. Keep the comparison key and completed model report with the coordinator.
 
@@ -64,9 +65,13 @@ For a run you already have, regenerate both HTML files with `node evaluation/bat
 
 ### Discuss the passages before opening model results
 
-Open `compare-readings.html` from the run folder in a browser. Choose one editor’s downloaded JSON under **Reader 1** and the other under **Reader 2**. The comparison appears as soon as both files pass validation. **Download discussion** saves the table and the passages where the editors differed. **Clear files** clears the comparison on screen. The original files and anything you downloaded stay on your computer.
+Open `compare-readings.html` from the run folder in a browser. Choose one editor’s downloaded JSON under **Reader 1** and the other under **Reader 2**. This private page contains the drafts and reporting. The files stay on your device.
 
-The coordinator page works offline and contains the anonymous drafts and reporting. Keep it private. It has no model answers. If a reader sends a correction, choose the updated file. The previous discussion disappears immediately. The page declines duplicate editor labels, returns from a different study and practice notes. Each editor must have finished at least one assignment.
+Both files must come from the same study and have different reader labels and opposite reading orders. The page checks that each file includes every draft and that both readers locked every assignment. If Reader 2 finished two of three assignments, ask that editor to resume the original ballot. Replace just that file when the final download arrives. If the orders match, check which files you received. Keep the originals intact.
+
+When both files pass, confirm the editors worked independently and choose **Compare readings**. A file check alone cannot establish independence. In the library exercise, for example, two editors may disagree on whether the gate count supports the lead. Read their cited words beside the gate log before opening the model results.
+
+**Download discussion** saves the table and the passages where the editors differed. It leaves out editor labels and private notes. Replacing either file clears the discussion and its download link immediately. **Clear files** also clears both selections. Originals and previous downloads stay on your computer.
 
 For a command-line comparison, put either independent ballot and the two completed judgment files in a private folder. From the repository root, use those three filenames and a new output filename.
 

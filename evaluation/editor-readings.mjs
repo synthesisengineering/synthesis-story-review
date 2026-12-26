@@ -38,7 +38,7 @@ export function editorReadings({axes,ratings},reportingRecords) {
   const labels=new Map([...axes.map(a=>[a.id,a.label]),["fidelity","Source fidelity"]]);
   const escape=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 
-  function ballotsFor(study,ballot) {
+  function ballotsFor(study,ballot,requireFinal) {
     if(ballot?.format===judgmentFormats.comparison) throw new Error("These notes came from the comparison report. Use a return from the independent editor ballot.");
     if(ballot?.format===judgmentFormats.legacy) throw new Error("This older file did not record its origin. Keep it for the debrief. Use the current independent ballot for a blind reading.");
     if(ballot?.format!==judgmentFormats.independent || ballot.runId!==study.runId ||
@@ -58,12 +58,16 @@ export function editorReadings({axes,ratings},reportingRecords) {
         continue;
       }
       assignments.finished++;
+      if(requireFinal && input.drafts.length!==c.drafts.length)
+        throw new Error("A finished assignment needs every draft, even those left unrated. Check the original download.");
       for(const d of input.drafts) {
-        const source=c.drafts.find(draft=>draft.label===d.draft);
-        const item=c.id+"/"+d.draft;
+        const source=c.drafts.find(draft=>draft.label===d?.draft);
+        const item=c.id+"/"+d?.draft;
         if(!source||seen.has(item)) throw new Error("The editor file contains an unknown or repeated draft.");
         seen.add(item);
-        const verdict=d.sourceVerdict||"unassessed";
+        if([d.ratings,d.quotes].some(value=>value!=null && (typeof value!=="object"||Array.isArray(value))))
+          throw new Error("Check the ratings and quotations in the original download.");
+        const verdict=d.sourceVerdict??"unassessed";
         if(!["unassessed","sound","concern","insufficient record"].includes(verdict))
           throw new Error("The editor file contains an unknown source judgment.");
         if(d.factQuote!=null && (typeof d.factQuote!=="string"||!source.draft.includes(d.factQuote))) throw new Error("An editor's factual claim could not be found in the draft.");
@@ -80,18 +84,22 @@ export function editorReadings({axes,ratings},reportingRecords) {
         }
       }
     }
+    if(requireFinal && assignments.finished!==study.cases.length)
+      throw new Error("Finished "+assignments.finished+" of "+study.cases.length+". Ask the reader to resume the original ballot and finish each assignment.");
     if(!assignments.finished) throw new Error("Finish at least one assignment in the independent editor ballot before including it in the summary.");
     return {decisions,assignments};
   }
 
-  function readEditorJudgments(study,ballots) {
+  function readEditorJudgments(study,ballots,{requireFinal=false}={}) {
     const names=new Set();
-    return ballots.map(ballot=>{
-      const {decisions,assignments}=ballotsFor(study,ballot);
+    return ballots.map((ballot,i)=>{
+      let reading;
+      try {reading=ballotsFor(study,ballot,requireFinal);}
+      catch(error){throw new Error("Reader "+(i+1)+" · "+error.message);}
       const editor=ballot.editor.trim(),label=editor.normalize("NFC").toLowerCase();
       if(names.has(label)) throw new Error("Use one file per independent editor and a distinct editor label.");
       names.add(label);
-      return {editor,order:ballot.order,assignments,decisions};
+      return {editor,order:ballot.order,...reading};
     });
   }
 
@@ -117,9 +125,13 @@ export function editorReadings({axes,ratings},reportingRecords) {
     return {axes:byAxis,fidelity};
   }
 
-  function compareEditors(ballot,returns) {
+  // A coordinator can count progress separately. The discussion page and
+  // command require a complete pair before revealing any judgments.
+  function compareEditors(ballot,returns,{requireFinal=false}={}) {
     if(returns.length!==2)throw new Error("Choose two independent judgment files, one per editor.");
-    const [left,right]=readEditorJudgments(ballot,returns);
+    const [left,right]=readEditorJudgments(ballot,returns,{requireFinal});
+    if(requireFinal && left.order===right.order)
+      throw new Error("Use opposite reading orders. Check that one reader used the forward ballot and one used the reverse ballot.");
     const drafts=ballot.cases.reduce((n,c)=>n+c.drafts.length,0);
     const numbers=new Map(ballot.cases.map((c,i)=>[c.id,i+1]));
     const differences=[];
