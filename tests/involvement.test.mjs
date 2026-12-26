@@ -50,3 +50,38 @@ test("the upper endpoint describes a reference sample and retains an interval",(
   assert.equal(result.score,100);
   assert.ok(result.interval[0]<100);
 });
+
+function fictionalRows() {
+  const rows=[];
+  for (const split of ["fit","calibration","test"]) for (const origin of ["human","model"]) {
+    for (let i=0;i<100;i++) {
+      const group=[split,origin,i].join("-");
+      const longWords=(origin==="model"?61:1)+i%53;
+      const text=[group,"Café",...Array(longWords).fill("crossing"),...Array(120-longWords).fill("gate")].join(" ");
+      rows.push({group,split,origin,text});
+    }
+  }
+  return rows;
+}
+
+test("a complete reference rejects a reused assignment even when its label was reformatted",()=>{
+  const rows=fictionalRows();
+  rows[0].group="Desk 07";
+  // Two independently drafted versions of one assignment may stay together.
+  rows[100].group="Desk 07";
+  const baseline=buildReference(ref,rows);
+  assert.equal(baseline.test.reduce((n,band)=>n+band.human+band.model,0),200);
+  for (const label of ["  Desk 07 ", "desk 07", "Desk\t 07", "Ｄｅｓｋ ０７"]) {
+    rows.at(-1).group=label;
+    assert.throws(()=>buildReference(ref,rows),{message:"A source group crosses reference splits. Check records 1 and 600."},label);
+  }
+  rows.at(-1).group="Desk 70";
+  assert.deepEqual(buildReference(ref,rows),baseline);
+});
+
+test("an equivalent spelling of an accented passage cannot enter the test set a second time",()=>{
+  const rows=fictionalRows();
+  rows.at(-1).text=rows[0].text.normalize("NFD");
+  assert.notEqual(rows.at(-1).text,rows[0].text);
+  assert.throws(()=>buildReference(ref,rows),{message:"A reference text appears more than once. Check records 1 and 600."});
+});
