@@ -32,6 +32,15 @@
     legend { font-weight: 650; padding: 0 .4rem; }
     #before-note { margin-top: .4rem; }
     a { color: #24553b; text-underline-offset: .16em; }
+    .visit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+    .visit-tools a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+    #next { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid #a3b2a8; }
+    dialog { width: min(30rem, 100% - 2rem); padding: 1.3rem; color: inherit; background: #fff;
+      border: 1px solid #758078; border-radius: .55rem; box-shadow: 0 1rem 4rem #182d2540; }
+    dialog::backdrop { background: #122a23aa; }
+    dialog h2 { margin-top: 0; }
+    dialog p { margin-bottom: .5rem; }
+    @media (max-width: 32rem) { dialog button { width: 100%; margin-right: 0; } }
     #trial { border-top: 1px solid #a3b2a8; margin-top: 2rem; }
     #trial h3 { margin: 0 0 .6rem; }
     #trial-totals { background: white; border: 1px solid #b2c7ba; padding: 1rem; }
@@ -42,7 +51,7 @@
     input::file-selector-button { font: inherit; color: inherit; min-height: 2.75rem; }
     #trial-status { overflow-wrap: anywhere; }
     [role="status"] { min-height: 1.5em; }
-    @media print { button, [role="status"], .screen { display: none; } body { padding: 0; } label { break-after: avoid; } }
+    @media print { button, dialog, [role="status"], .screen { display: none; } body { padding: 0; } label { break-after: avoid; } }
   </style>
 </head>
 <body><main>
@@ -51,12 +60,18 @@
     <h1>Watch a reporter try a first review</h1>
     <p>Keep this worksheet on your screen. Ask the reporter to choose a story and reporting they have permission to submit to Story Review. You’re testing the tool. The reporter decides what belongs in the story.</p>
     <p>Use a trial number and paraphrase the answers. Leave out names, article text and private reporting. Download your notes before closing this tab.</p>
-    <p class="help">Start each visit in a fresh tab. <a href="#trial">Combine results from several visits</a></p>
+    <div class="visit-tools screen">
+      <button type="button" data-next>Start next visit</button>
+      <a href="#trial">Combine results from several visits</a>
+    </div>
   </header>
+  <form id="worksheet" autocomplete="off">
   <section aria-labelledby="before">
     <h2 id="before">Before they open the review</h2>
     <label for="session">Session label</label>
-    <input id="session" placeholder="For example, Trial 2" autocomplete="off">
+    <input id="session" placeholder="For example, Trial 2" aria-describedby="session-help">
+    <p class="help" id="session-help">Changing the label corrects this visit. For a different reporter, choose <strong>Start next visit</strong>.</p>
+    <p class="help" id="visit-status" role="status" hidden></p>
     <label for="device">Which device are they using?</label>
     <select id="device"><option value="">Unrecorded</option><option>Desktop or laptop</option><option>Phone</option><option>Tablet</option><option>Another setup</option></select>
     <label for="initial">Before the review, what would they do with one passage?</label>
@@ -161,6 +176,17 @@
     <button type="button" id="export-suggestion" disabled>Download cleared suggestion</button>
     <p role="status" id="suggestion-status"></p>
   </section>
+  </form>
+  <div class="visit-tools screen" id="next">
+    <button type="button" data-next>Start next visit</button>
+    <span class="help">Download what you need from this visit first.</span>
+  </div>
+  <dialog id="new-visit" aria-labelledby="next-title" aria-describedby="next-help">
+    <h2 id="next-title">Start the next visit?</h2>
+    <p id="next-help">Check your downloads first. Starting a new visit clears the notes, timer, sharing choices and summary on this screen. Files you’ve saved stay on your device.</p>
+    <button type="button" id="stay" autofocus>Stay on this visit</button>
+    <button type="button" id="confirm-next" class="primary">Clear and start next visit</button>
+  </dialog>
   <section id="trial" aria-labelledby="trial-title">
     <h2 id="trial-title">Combine results from several visits</h2>
     <p>Select one result file per visit. Include interruptions and visits where the review never opened. Each selection replaces the previous summary. This tab reads the files offline. The summary contains only totals and timing.</p>
@@ -185,6 +211,7 @@
   const elapsed = field("elapsed");
   const start = field("start");
   const initial = field("initial");
+  const beforeNote = field("before-note").textContent;
   const findings = ["passage", "actions", "reaction", "change", "keep", "miss"].map(field);
   let startedAt = null;
 
@@ -202,7 +229,7 @@
     start.disabled = true;
     field("timing-status").textContent = "Timer running. Choose what happened when the reporter finishes.";
   });
-  outcome.addEventListener("change", () => {
+  function updateOutcome() {
     if (outcome.value) lockInitial();
     for (const control of findings) control.disabled = Boolean(outcome.value) && !hasReview(outcome.value);
     field("decision").disabled = Boolean(outcome.value) && !hasDecision(outcome.value);
@@ -224,7 +251,9 @@
     field("timing-status").textContent = decision
       ? (elapsed.value ? "Time recorded. You can correct it below the timer." : "Enter a time if you measured it.")
       : (outcome.value ? "No time to a decision will be reported." : "");
-  });
+    resetObservation();
+  }
+  outcome.addEventListener("change", updateOutcome);
 
   function download(name, text, type = "text/plain") {
     const url = URL.createObjectURL(new Blob([text + "\n"], {type: type+";charset=utf-8"}));
@@ -279,8 +308,8 @@
     field("suggestion-status").textContent = "Downloaded the cleared text. You choose whether to send it.";
   });
 
-  // A tab represents one visit. A corrected download keeps the same code.
-  const visit = crypto.randomUUID();
+  // A correction keeps the existing code. Only a confirmed new visit replaces it.
+  let visit = crypto.randomUUID();
   const format = "story-review-trial/3";
   const resultStatus = field("result-status");
   const passage = field("passage");
@@ -315,7 +344,6 @@
     observation.textContent = "Optional for the trial team. " + passage.selectedOptions[0].textContent + "." +
       (count === null ? "" : " " + count + (count === 1 ? " action." : " actions."));
   }
-  outcome.addEventListener("change",resetObservation);
   for (const control of [passage,actions]) control.addEventListener("input",resetObservation);
   for (const control of [outcome, elapsed, effect, passage, actions, sharePassage, ...experience.map(([control]) => control)]) {
     control.addEventListener("input", () => { resultStatus.textContent = ""; });
@@ -488,5 +516,32 @@
   saveTotals.addEventListener("click", () => {
     if (summary) download("story-review-trial-summary.txt", summary);
   });
+
+  const worksheet = field("worksheet");
+  const ask = field("new-visit");
+  const visitStatus = field("visit-status");
+  worksheet.addEventListener("submit", event => event.preventDefault());
+  for (const button of document.querySelectorAll("[data-next]")) {
+    button.addEventListener("click", () => ask.showModal());
+  }
+  field("stay").addEventListener("click", () => ask.close());
+  field("confirm-next").addEventListener("click", () => {
+    visit = crypto.randomUUID();
+    worksheet.reset();
+    initial.readOnly = false;
+    field("before-note").textContent = beforeNote;
+    startedAt = null;
+    updateOutcome();
+    updatePermission();
+    resultStatus.textContent = "";
+    field("save-status").textContent = "";
+    files.value = "";
+    resetSummary();
+    ask.close();
+    visitStatus.hidden = false;
+    visitStatus.textContent = "New visit started. This reporter’s result will have its own code.";
+    field("session").focus();
+  });
+  worksheet.addEventListener("input", () => { visitStatus.hidden = true; });
 </script>
 </body></html>

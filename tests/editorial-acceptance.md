@@ -88,6 +88,8 @@ For a desk-led first-use trial, download the [observer worksheet](../evaluation/
 
 Start timing when results appear. Stop when the reporter explains a change, a deliberate keep or a claim to check. Record whether they needed help. Ask what effect, if any, the five scores had on their choice. If the review never opens, record where they got stuck. The worksheet runs offline and saves one observation at a time.
 
+Try two fictional visits on one device before using the worksheet at a desk. Correct the first result and check that its code stays the same. Cancel **Start next visit** once and check the original notes. Then confirm the switch. The new form should have no prior answers or permission to share an example. Combine the corrected first result with the second result and verify that two visits count.
+
 At the end of the trial, report how many sessions were attempted, how many reached a review, and how many produced a decision unaided or with help. Give timing only for observed decisions with a recorded time and include that count. Keep the desk notes private. A reporter who wishes to contribute can clear a separately written example. Return the test result or editorial explanation to them through the desk.
 
 Use the worksheet’s [trial summary](../evaluation/README.md#summarize-a-trial-across-desks) to combine only the results without notes. Check that reviews opened, failed visits and unknown outcomes add up to attempts. A visit that ended before the observer learned the outcome is distinct from a review that failed to open. Ask how the reporter used the scores. Keep an unrecorded answer distinct from a reporter saying they kept their choice.
