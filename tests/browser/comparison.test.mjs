@@ -508,18 +508,41 @@ test("a desk can total first visits offline without collecting story notes or co
   }
   const privateText = "Fictional private meeting note";
   const results = [];
+  await page.goto(url);
+  const initial = page.getByLabel("Before the review, what would they do");
+  const next = page.getByRole("button",{name:"Start next visit",exact:true});
+  const prompt = page.getByRole("dialog",{name:"Start the next visit?"});
+  const reset = prompt.getByRole("button",{name:"Clear and start next visit"});
+  const cancel = prompt.getByRole("button",{name:"Stay on this visit"});
+  const suggestion = page.getByLabel("Example and what");
+  const permission = page.getByLabel("Has the reporter cleared");
+  const exportSuggestion = page.getByRole("button",{name:"Download cleared suggestion"});
+  const timer = page.getByRole("button",{name:"Start timer when review appears"});
+  const session = page.getByLabel("Session label");
   for (const [outcome, seconds, reaction, useful, free] of [
     ["alone",0,"unchanged","helped","free"], ["helped",31,"changed","helped","pressure"],
     ["alone",null,"","",""], ["none",null,"","hindered",""], ["no-review",null,"","",""]
   ]) {
-    await page.goto(url+"?visit="+results.length);
+    if (results.length) {
+      await next.last().click();
+      await reset.click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"session");
+      assert.ok(await initial.isEditable() && await timer.isEnabled());
+      assert.deepEqual(await page.locator("#worksheet input:not([type=checkbox]), #worksheet textarea, #worksheet select")
+        .evaluateAll(nodes=>nodes.filter(n=>n.value!=="").map(n=>n.id)),[]);
+      assert.ok(await exportSuggestion.isDisabled() && !await share.isChecked());
+      const notices = await page.locator("#save-status, #suggestion-status, #result-status, #timing-status").allTextContents();
+      assert.deepEqual(notices,["","","",""]);
+    }
     assert.equal(await result.count(),1);
     assert.ok(await result.isDisabled());
     assert.equal(await usefulness.count(),1);
     assert.ok(await usefulness.isDisabled() && await freedom.isDisabled());
-    await page.getByLabel("Session label").fill(privateText);
-    await page.getByLabel("Before the review, what would they do").fill(privateText);
-    await page.getByLabel("Example and what").fill(privateText);
+    await session.fill(privateText);
+    await initial.fill(privateText);
+    await suggestion.fill(privateText);
+    await permission.selectOption("yes");
+    await page.getByLabel("Which device").selectOption("Phone");
     await page.getByLabel("How did the five scores affect").fill(privateText);
     await select.selectOption(outcome);
     if (seconds!==null) await time.fill(String(seconds));
@@ -562,8 +585,23 @@ test("a desk can total first visits offline without collecting story notes or co
     assert.equal(data.seconds,seconds);
     assert.equal(data.effect,reaction);
     assert.ok(!JSON.stringify(data).includes(privateText));
+    if (!results.length) {
+      await session.fill("Corrected label");
+      await next.first().click();
+      await prompt.waitFor();
+      assert.equal(await cancel.evaluate(b=>document.activeElement===b),true);
+      assert.ok(await prompt.evaluate(d=>d.scrollWidth<=d.clientWidth));
+      await page.keyboard.press("Escape");
+      await prompt.waitFor({state:"hidden"});
+      await next.last().click();
+      await cancel.click();
+      assert.ok(await share.isChecked() && await exportSuggestion.isEnabled());
+      assert.equal(await initial.inputValue(),privateText);
+      assert.deepEqual(JSON.parse(await readDownload(result)),data);
+    }
     results.push(data);
   }
+  assert.equal(new Set(results.map(row=>row.visit)).size,5);
   const failed = results.at(-1);
   await select.selectOption("helped");
   await time.fill("52");
@@ -674,5 +712,16 @@ test("a desk can total first visits offline without collecting story notes or co
   assert.equal(await files.inputValue(),"");
   assert.equal(await label.inputValue(),"Coordinator's own notes");
   assert.equal(await page.getByLabel("Session label").inputValue(),privateText);
+  // Clear imported results as well as private notes, even if a timer is running.
+  await load(results[0]);
+  await totals.waitFor();
+  await coordinator.getByRole("button",{name:"Start timer when review appears"}).click();
+  await coordinator.getByRole("button",{name:"Start next visit",exact:true}).first().click();
+  await coordinator.getByRole("button",{name:"Clear and start next visit"}).click();
+  assert.ok(await totals.isHidden() && await save.isDisabled());
+  assert.equal(await files.inputValue(),"");
+  assert.equal(await label.inputValue(),"");
+  await coordinator.getByLabel("Could they explain").selectOption("alone");
+  assert.equal(await coordinator.getByLabel("Seconds to the first decision").inputValue(),"");
   assert.deepEqual(traffic,[]);
 });

@@ -22,7 +22,9 @@ To compare your own revisions in the browser, open the [comparison screen](https
 
 ## Observe a reporter’s first review
 
-Open the [first-use worksheet](first-use-trial.html) on the observer’s screen. Choose a story and reporting the writer has permission to submit. Before the reporter opens the review, ask what they would do with one passage and why. If they’ve seen the results already, leave the initial note blank. Starting the timer or recording a result locks that note.
+Use the [first-use worksheet](first-use-trial.html) to find out whether a reporter can make a decision on their own. Download the HTML file and open it in the observer’s browser. It works offline. The reporter uses the editor on their own screen.
+
+Choose a story and reporting the writer has permission to submit. Before the reporter opens the review, ask what they would do with one passage and why. If they’ve seen the results already, leave the initial note blank. Starting the timer or recording a result locks that note.
 
 When the review opens, time the first decision. Then ask what part the five scores played. A reporter might keep the lead because the reporting supports it, even if a score suggests a rewrite. Record their reason. The editor shows advice and ratings together, so a change of mind alone cannot tell you which mattered.
 
@@ -32,11 +34,15 @@ Download the desk observation before closing the tab. If the review never opened
 
 ### Summarize a trial across desks
 
-Start a fresh worksheet tab for each visit. Choose the outcome, including a visit where the review never opened. If you lost contact before finding out what happened, choose **Visit started, outcome unknown**. Keeping the original passage counts as a decision. Record the scores’ influence only from the reporter’s own account.
+Choose the outcome for each visit, including a visit where the review never opened. If you lost contact before finding out what happened, choose **Visit started, outcome unknown**. Keeping the original passage counts as a decision. Record the scores’ influence only from the reporter’s own account.
 
 When the review opens, watch how the writer finds the exact words behind a suggestion. Record where the passage appeared, including a visit where they never found it. Count taps, clicks and keyboard activations from the moment the review opened. Scrolling alone takes zero actions. Leave the count empty if you didn’t measure it.
 
-Choose **Download result without notes** for each visit. Give the trial coordinator only that JSON file through the desk’s agreed channel. It carries a random visit code, the outcome, any time to a decision and the selected answers about the scores, usefulness and freedom to disagree. Keep the written observation with the desk. A new download in the same tab corrects the same visit.
+Choose **Download result without notes** for each visit. Give the trial coordinator only that JSON file through the desk’s agreed channel. It carries a random visit code, the outcome, any time to a decision and the selected answers about the scores, usefulness and freedom to disagree. Keep the written observation with the desk.
+
+**Correcting a visit.** If you learned that the first reporter needed help, change the outcome and download the result again. The code stays the same, even if you edit the session label. Give the coordinator the corrected copy.
+
+**Meeting the next reporter.** Check that you saved what you need, then choose **Start next visit**. Choose **Stay on this visit** to go back for a missing download. **Clear and start next visit** gives the new reporter a different code and clears the form, timer, sharing choices and trial summary. Files you already saved stay on your device.
 
 The passage observation stays at the desk by default. To include it, show the writer the observation above the download button and ask whether they agree. Check the box only if they do. Correcting the outcome, location or count clears that choice. The file can include the location category and action count. It leaves out the passage itself.
 

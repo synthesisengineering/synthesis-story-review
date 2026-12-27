@@ -8,6 +8,8 @@ Synthesis Story Review (formerly SlopCheck) gives a reporter a second editorial 
 
 For a newsroom session, use the [ten-minute worksheet](https://storyreview.synthesiswork.org/tutorial.html#desk-card) and [facilitator’s guide](learning/README.md). The [task guide](https://storyreview.synthesiswork.org/tutorial.html#field-guide) covers ratings, source checks, comparisons and feedback.
 
+Watching several reporters try the editor? The [offline observer worksheet](evaluation/README.md#observe-a-reporters-first-review) keeps desk notes separate from the trial results. An observer can correct a visit or start a fresh one on the same device.
+
 ## See a review before submitting a draft
 
 - **Read a complete feature.** A fictional library story says longer opening hours brought in twice as many people. The gate counted entries, and a returning visitor could count twice. Follow the reporter’s choice about the lead and see why the closing scene works. This saved review runs in the browser. [Read the full article and review](https://storyreview.synthesiswork.org/article-example.html)
