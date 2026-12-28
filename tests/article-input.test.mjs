@@ -451,6 +451,61 @@ test("bookmark and extension send a full selection without putting its words in 
   assert.ok(!manifest.permissions.includes("storage"));
 });
 
+test("Chrome right-click keeps paragraph breaks only from the same selection", async t => {
+  const story = libraryStory.input.draft;
+  // The native menu gave us one space for each newline, including both between paragraphs.
+  const flat = story.replace(/\n/g," ");
+  let clicked, message, current, reads, deliveries;
+  const previous = globalThis.chrome;
+  t.after(()=>{
+    if (previous === undefined) delete globalThis.chrome;
+    else globalThis.chrome = previous;
+  });
+  globalThis.chrome = {
+    runtime:{id:"story",onInstalled:{addListener(){}},onMessage:{addListener(fn){message=fn;}}},
+    contextMenus:{onClicked:{addListener(fn){clicked=fn;}}},
+    tabs:{async query(){return [{id:1,url:address}];}, async create({url}){return {id:2,status:"complete",url};}},
+    scripting:{async executeScript({target,func,args}){
+      if (target.tabId === 1) {
+        reads.push(target);
+        if (current === null) throw new Error("Frame unavailable");
+        const result = vm.runInNewContext("("+func+")()",{window:{getSelection:()=>current}});
+        return [{result}];
+      }
+      const draft = {value:"",dispatchEvent(){},focus(){}};
+      const result = vm.runInNewContext("("+func+")(...args)",{
+        args, Event, location:new URL("https://storyreview.synthesiswork.org/"),
+        document:{querySelector:selector=>selector==="textarea#content" ? draft : null}
+      });
+      deliveries.push(draft.value);
+      return [{result}];
+    }}
+  };
+  await import("../extensions/chrome/background.js");
+  async function transfer(live,menuText=flat,menuItemId="slopcheck-selection",frameId=0) {
+    current=live; reads=[]; deliveries=[];
+    clicked({menuItemId,selectionText:menuText,frameId},{id:1,url:address});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(deliveries.length,1);
+    return deliveries[0];
+  }
+  assert.equal(await transfer(story),story);
+  assert.deepEqual(reads,[{tabId:1,frameIds:[0]}]);
+  assert.equal(await transfer(story,flat,"slopcheck-selection",7),story);
+  assert.deepEqual(reads,[{tabId:1,frameIds:[7]}]);
+  assert.equal(await transfer(story+" Unselected notes"),flat);
+  assert.equal(await transfer(story.replace("24 entries","42 entries")),flat);
+  assert.equal(await transfer(""),flat);
+  assert.equal(await transfer(null),flat);
+  assert.equal(await transfer("A different selection",story),story);
+  assert.equal(await transfer(story,flat,"slopcheck-page"),address);
+  assert.deepEqual(reads,[]);
+  deliveries=[];
+  const reply = await new Promise(resolve=>message({kind:"selection"},{id:"story"},resolve));
+  assert.deepEqual(reply,{ok:true});
+  assert.deepEqual(deliveries,[story]);
+});
+
 test("a merged timetable keeps the middle departure under the right day in both versions of the preview", () => {
   const timetable = headers => extractArticle(timetablePage(headers),"https://news.example.org/timetable");
   const saturday = timetable('<th colspan="2">Saturday</th><th>Sunday</th>');
