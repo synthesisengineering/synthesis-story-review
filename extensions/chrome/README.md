@@ -8,6 +8,8 @@
 2. Tab to **Open pasted text in the editor** and press Enter. A new tab should show that sentence and **Review this excerpt**. You can edit the passage or close the tab here. The extension follows your light or dark theme.
 3. To try a selection instead, highlight a paragraph on a page you can share. Open the pencil and choose **Open my selection in the editor**, or right-click the paragraph and choose **Review this selection in Synthesis Story Review**.
 
+To check a longer selection, open [Thursday after six](https://storyreview.synthesiswork.org/article-example.html), expand **Read the complete article** and select the text inside **Practice draft**. In the editor, look for **553 words · 9 paragraphs**. If the page only supplies the words, check paragraph breaks against the original before asking for a review.
+
 ## Bring in a whole article
 
 Choose **Preview this article** in the toolbar or **Preview this article in Synthesis Story Review** in the page’s context menu. Check the address in the editor before choosing **Preview article**. That step asks the site to retrieve the public page. Compare the headline, opening and last paragraph with the original.

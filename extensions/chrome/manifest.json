@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Synthesis Story Review",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Open a passage or article link in Synthesis Story Review. Check the text before you ask for a second read.",
   "author": "Rajiv Pant",
   "homepage_url": "https://storyreview.synthesiswork.org/",
